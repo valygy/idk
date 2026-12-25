@@ -16,7 +16,7 @@ import {
   parseFlexibleTime,
   formatClock,
   probeDurationSec
-} from "./canlyrics.valen";
+} from "./canlyrics.js";
 
 const WIDTH = 720;
 const HEIGHT = 720;

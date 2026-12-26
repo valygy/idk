@@ -8,7 +8,7 @@
  * DESK        : Menambahkan Meta Ai Ke Grup
  */
 
-export default {
+module.exports = {
   cmd: ["addmetaai", "metaai"],
   desc: "tambahkan Meta AI ke dalam grup",
   owner: true,

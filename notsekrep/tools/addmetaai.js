@@ -2,10 +2,12 @@
  * PLUGIN      : AddMetaAi
  * NAME        : AddMetaAiToGroup   * VERSION     : 1.0.0
  * TYPE        : ESM (Node 20+)
+ * CHANNEL     : https://whatsapp.com/channel/0029Vb9fLIaCcW4kBde0TN0b
  * AUTHOR      : VALEN
  * SCRAPE      : false
  * KATEGORI    : NotSkrep
  * DESK        : Menambahkan Meta Ai Ke Grup
+ * NOTE:       : DON'T REMOVE THIS CREDITS. JANGAN HAPUS WATERMARK INI, KALO DI HAPUS, DOSA GUA BUAT LU🗿
  */
 
 module.exports = {

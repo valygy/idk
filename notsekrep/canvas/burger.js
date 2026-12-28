@@ -5,7 +5,6 @@
  * Sumber: https://whatsapp.com/channel/0029Vb9fLIaCcW4kBde0TN0b
  * Note: Eror? fix sendiri ya
  */
-// plugins/maker/burger.js - format plugin sora-bot, logika render hamburger.cjs tidak diubah
 const fs = require("fs");
 const os = require("os");
 const path = require("path");

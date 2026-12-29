@@ -3,7 +3,7 @@
  * Creator: VaLen
  * Base: https://www.myinstants.com
  * Sumber: https://whatsapp.com/channel/0029Vb9fLIaCcW4kBde0TN0b
- * Credit: Daxx https://whatsapp.com/channel/0029Vb8DlrE35fLwAiFSQ52r
+ * Backup: https://whatsapp.com/channel/0029VbExEzGLY6dDHmGgRT1p
  * plis jangan hapus credits ch nya cuy, hargai pembuatnya🙂‍↕️
  * Note: Eror? fix sendiri ya
  *

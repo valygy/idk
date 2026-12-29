@@ -1,8 +1,8 @@
 /**
  * Name: Hamburger Meme
  * Creator: VaLen
- * Credit: Daxx https://whatsapp.com/channel/0029Vb8DlrE35fLwAiFSQ52r
  * Sumber: https://whatsapp.com/channel/0029Vb9fLIaCcW4kBde0TN0b
+ * Backup: https://whatsapp.com/channel/0029VbExEzGLY6dDHmGgRT1p
  * Note: Eror? fix sendiri ya
  * plis jangan hapus credits ch nya cuy, hargai pembuatnya🙂‍↕️
  */

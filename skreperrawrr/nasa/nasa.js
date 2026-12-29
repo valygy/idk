@@ -32,6 +32,44 @@
  *   const apod = await nasa.getAPOD();
  *   const foto = await nasa.getImageLibrary("artemis");
  *   const semua = await nasa.getSemua();
+ *
+ * Daftar fungsi lengkap:
+ *   getBeritaTerkini(jumlah)   berita NASA paling baru
+ *   getBerita({page,perPage})  daftar berita dengan halaman
+ *   getRilisPers({page,perPage})       rilis pers resmi NASA
+ *   getFitur({page,perPage})           artikel fitur/cerita NASA
+ *   cariBerita(query, perPage)  cari berita & artikel pakai kata kunci
+ *   getArtikel(url)            isi artikel penuh dari link nasa.gov
+ *   getMisi(search, perPage)    daftar/cari misi NASA
+ *   getGaleri({page,perPage})          galeri gambar nasa.gov
+ *   getEvent({page,perPage})           event NASA
+ *   getPodcast({page,perPage})         episode podcast NASA
+ *   getAPOD(tanggal?)          foto astronomi hari ini (atau tanggal
+ *                              tertentu format YYYY-MM-DD)
+ *   getAPODArsip(jumlah)       APOD beberapa hari terakhir
+ *   getImageLibrary(query)     cari foto/video NASA Image Library
+ *   getAsteroid()              asteroid dekat bumi minggu ini
+ *   getEPIC()                  foto bumi terbaru kamera EPIC/DSCOVR
+ *   getCuacaAntariksa()        badai matahari & cuaca antariksa (DONKI)
+ *   getCuacaMars()             cuaca Mars arsip InSight (terakhir 2020)
+ *   getKejadianBumi()          kejadian alam bumi: badai, gunung, dll
+ *   getSemua()                 ambil semuanya sekaligus dalam 1 objek
+ *
+ * Hasil tiap fungsi sudah dirapikan jadi objek/array bersih
+ * (judul, ringkasan, tanggal, link, gambar, dst), HTML mentah
+ * dibersihkan otomatis. Respons di-cache 5 menit di memori biar
+ * nggak boros request, timeout 20 detik, error dilempar sebagai
+ * Error dengan pesan jelas (termasuk kena rate limit 429).
+ *
+ * Versi bot sora (plugins/tools/nasa.js) command-nya:
+ *   .nasa                 tata cara + 3 berita terkini
+ *   .nasa berita          5 berita terkini
+ *   .nasa cari <query>    cari berita, mis. .nasa cari artemis
+ *   .nasa apod            foto astronomi hari ini
+ *   .nasa asteroid        asteroid terdekat minggu ini
+ *   .nasa bumi            foto bumi terbaru
+ *   .nasa misi <nama>     cari misi
+ *   .nasa galeri <query>  foto NASA Image Library
  */
 
 "use strict";

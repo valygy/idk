@@ -13,18 +13,16 @@
  * Sumber data resmi:
  * - nasa.gov WP-JSON  : berita, rilis pers, misi, galeri, event, podcast, cari
  * - science.nasa.gov  : APOD (Astronomy Picture of the Day)
- * - api.nasa.gov      : NeoWs asteroid, EPIC bumi, DONKI cuaca antariksa,
- *                       InSight cuaca Mars (data arsip 2020)
+ * - ssd-api.jpl.nasa.gov: asteroid dekat bumi (JPL CAD)
+ * - epic.gsfc.nasa.gov  : foto bumi EPIC/DSCOVR
+ * - ccmc.gsfc.nasa.gov  : DONKI cuaca antariksa
+ * - mars.nasa.gov       : InSight cuaca Mars (data arsip 2020)
  * - images-api.nasa.gov: NASA Image and Video Library
  * - eonet.gsfc.nasa.gov: kejadian alam bumi (EONET)
  *
- * Catatan: endpoint lama api.nasa.gov/planetary/apod sudah pensiun
- * (503) dan mars-photos sudah dihapus (404) per Des 2026, jadi APOD
- * diambil dari jalur resmi barunya di science.nasa.gov.
- *
- * API key: default DEMO_KEY (limit ketat). Ambil key gratis di
- * https://api.nasa.gov lalu oper lewat opsi { apiKey } atau env
- * NASA_API_KEY.
+ * Catatan: semua sumber di atas jalur publik resmi NASA, langsung
+ * bisa dipakai tanpa daftar/registrasi apa pun. APOD diambil dari
+ * jalur resmi barunya di science.nasa.gov.
  *
  * Contoh pakai:
  *   const nasa = require("./nasa");
@@ -79,10 +77,6 @@ const TIMEOUT_MS = 20000;
 const CACHE_MS = 5 * 60 * 1000;
 const cache = new Map();
 
-function apiKeyDari(opsi = {}) {
-  return opsi.apiKey || process.env.NASA_API_KEY || "DEMO_KEY";
-}
-
 async function ambil(url, opsi = {}) {
   const kunci = url;
   const tersimpan = cache.get(kunci);
@@ -97,7 +91,7 @@ async function ambil(url, opsi = {}) {
       signal: kontrol.signal,
     });
     if (res.status === 429) {
-      throw new Error("Kena rate limit NASA (429). Tunggu sebentar atau pakai API key sendiri dari https://api.nasa.gov");
+      throw new Error("Kena rate limit NASA (429). Tunggu sebentar lalu coba lagi");
     }
     if (!res.ok) throw new Error(`HTTP ${res.status} saat ambil ${url.split("?")[0]}`);
     const teks = await res.text();
@@ -283,34 +277,45 @@ async function getImageLibrary(query, { mediaType = "image", pageSize = 10 } = {
   });
 }
 
-/** Asteroid dekat bumi (NeoWs), rentang maks 7 hari. */
-async function getAsteroid({ startDate, endDate, apiKey } = {}) {
-  const q = new URLSearchParams({ api_key: apiKeyDari({ apiKey }) });
-  if (startDate) q.set("start_date", startDate);
-  if (endDate) q.set("end_date", endDate);
-  const data = await ambil(`https://api.nasa.gov/neo/rest/v1/feed?${q}`);
-  const hasil = [];
-  for (const [tanggal, daftar] of Object.entries(data.near_earth_objects || {})) {
-    for (const a of daftar) {
-      const dekat = a.close_approach_data?.[0] || {};
-      hasil.push({
-        tanggal,
-        id: a.id,
-        nama: a.name,
-        berbahaya: a.is_potentially_hazardous_asteroid,
-        diameterMeter: Math.round(a.estimated_diameter?.meters?.estimated_diameter_max || 0),
-        kecepatanKmJam: Math.round(Number(dekat.relative_velocity?.kilometers_per_hour || 0)),
-        jarakKm: Math.round(Number(dekat.miss_distance?.kilometers || 0)),
-        link: a.nasa_jpl_url,
-      });
-    }
-  }
-  return hasil.sort((a, b) => a.jarakKm - b.jarakKm);
+/** Asteroid dekat bumi minggu ini (JPL Close Approach Data). */
+async function getAsteroid({ startDate, endDate } = {}) {
+  const hari = (d) => d.toISOString().slice(0, 10);
+  const mulai = startDate || hari(new Date());
+  const akhir = endDate || hari(new Date(Date.now() + 7 * 86400000));
+  const dasar = "https://ssd-api.jpl.nasa.gov/cad.api";
+  const q = new URLSearchParams({
+    "date-min": mulai, "date-max": akhir, "dist-max": "0.05",
+    sort: "dist", fullname: "true",
+  });
+  const [data, pha] = await Promise.all([
+    ambil(`${dasar}?${q}`),
+    ambil(`${dasar}?${q}&pha=true`).catch(() => null),
+  ]);
+  const baris = (d) => (d?.data || []).map((r) =>
+    Object.fromEntries((d.fields || []).map((f, i) => [f, r[i]])));
+  const setPha = new Set(baris(pha).map((x) => x.des));
+  const AU_KM = 149597870.7;
+  return baris(data).map((a) => {
+    const h = Number(a.h);
+    // Perkiraan diameter dari magnitudo absolut (albedo 0,14).
+    const diameterMeter = Number.isFinite(h)
+      ? Math.round((1329 / Math.sqrt(0.14)) * Math.pow(10, -h / 5) * 1000) : 0;
+    return {
+      tanggal: a.cd,
+      id: a.des,
+      nama: (a.fullname || a.des || "").trim(),
+      berbahaya: setPha.has(a.des),
+      diameterMeter,
+      kecepatanKmJam: Math.round(Number(a.v_rel || 0) * 3600),
+      jarakKm: Math.round(Number(a.dist || 0) * AU_KM),
+      link: `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(a.des)}`,
+    };
+  }).sort((a, b) => a.jarakKm - b.jarakKm);
 }
 
 /** Foto bumi full-disc DSCOVR/EPIC terbaru. tipe: natural|enhanced */
-async function getEPIC({ tipe = "natural", apiKey } = {}) {
-  const data = await ambil(`https://api.nasa.gov/EPIC/api/${tipe}?api_key=${apiKeyDari({ apiKey })}`);
+async function getEPIC({ tipe = "natural" } = {}) {
+  const data = await ambil(`https://epic.gsfc.nasa.gov/api/${tipe}`);
   return (Array.isArray(data) ? data : []).map((x) => {
     const [y, m, d] = x.date.slice(0, 10).split("-");
     return {
@@ -323,9 +328,17 @@ async function getEPIC({ tipe = "natural", apiKey } = {}) {
 }
 
 /** Notifikasi cuaca antariksa DONKI terbaru. */
-async function getCuacaAntariksa({ apiKey } = {}) {
-  const data = await ambil(`https://api.nasa.gov/DONKI/notifications?api_key=${apiKeyDari({ apiKey })}&type=all`);
-  return (Array.isArray(data) ? data : []).slice(0, 10).map((x) => ({
+async function getCuacaAntariksa() {
+  const hari = (d) => d.toISOString().slice(0, 10);
+  const q = new URLSearchParams({
+    startDate: hari(new Date(Date.now() - 30 * 86400000)),
+    endDate: hari(new Date()),
+    type: "all",
+  });
+  const data = await ambil(`https://ccmc.gsfc.nasa.gov/DONKI-API/get/notifications?${q}`);
+  return (Array.isArray(data) ? data : [])
+    .sort((a, b) => String(b.messageIssueTime).localeCompare(String(a.messageIssueTime)))
+    .slice(0, 10).map((x) => ({
     tipe: x.messageType,
     waktu: x.messageIssueTime,
     isi: bersihHtml(x.messageBody || "").slice(0, 800),
@@ -334,8 +347,8 @@ async function getCuacaAntariksa({ apiKey } = {}) {
 }
 
 /** Cuaca Mars InSight (arsip, data terakhir Okt 2020). */
-async function getCuacaMars({ apiKey } = {}) {
-  const data = await ambil(`https://api.nasa.gov/insight_weather/?api_key=${apiKeyDari({ apiKey })}&feedtype=json&ver=1.0`);
+async function getCuacaMars() {
+  const data = await ambil("https://mars.nasa.gov/rss/api/?feed=weather&category=insight_temperature&feedtype=json&ver=1.0");
   return (data.sol_keys || []).map((sol) => ({
     sol: Number(sol),
     musim: data[sol]?.Season,

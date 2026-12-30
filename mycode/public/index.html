@@ -481,9 +481,12 @@ function showAuth(mode){
   }[mode];
   document.title=cfg.title+' — MyCode';
   $('auth-title').textContent=cfg.title;
-  $('auth-sub').textContent=cfg.sub;
+  var next=new URLSearchParams(location.search).get('next')||'';
+  $('auth-sub').textContent=(next==='/new'&&(mode==='login'||mode==='daftar'))
+    ?'Masuk dulu ya, Kakak — habis ini langsung ke halaman buat snippet.':cfg.sub;
   $('auth-submit').textContent=cfg.btn;
-  $('auth-links').innerHTML=cfg.links;
+  $('auth-links').innerHTML=cfg.links.replace(/href="(\/(?:login|daftar))"/g,function(m,p){
+    return 'href="'+p+(next?'?next='+encodeURIComponent(next):'')+'"'});
   ['username','identifier','email','password'].forEach(function(f){
     $('f-'+f).classList.toggle('hidden',cfg.fields.indexOf(f)<0);
   });
@@ -505,7 +508,8 @@ function showAuth(mode){
       btn.disabled=false;btn.textContent=cfg.btn;
       if(!x.ok||!x.d.status){showMsg(esc(x.d.message||'Gagal, coba lagi.'),'err');return}
       if(mode==='lupa'){showMsg(esc(x.d.result.pesan),'ok');return}
-      location.href='/akun';
+      var nx=new URLSearchParams(location.search).get('next')||'';
+      location.href=(nx.charAt(0)==='/'&&nx.charAt(1)!=='/')?nx:'/akun';
     }).catch(function(e){btn.disabled=false;btn.textContent=cfg.btn;showMsg('Gagal: '+esc(e.message),'err')});
   };
 }
@@ -587,9 +591,10 @@ function showCreate(){
     fetch('/api/snippet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
       title:$('title').value,filename:$('filename').value,language:$('lang').value,
       expires_days:Number($('exp').value),visibility:$('vis').value,content:code.value})})
-    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,st:r.status,d:d}})})
     .then(function(x){
       btn.disabled=false;btn.textContent='Simpan snippet';
+      if(x.st===401){location.href='/login?next='+encodeURIComponent('/new');return}
       if(!x.ok||!x.d.status){showMsg(esc(x.d.message||'Gagal simpan.'),'err');return}
       location.href='/s/'+x.d.result.id;
     }).catch(function(e){btn.disabled=false;btn.textContent='Simpan snippet';showMsg('Gagal: '+esc(e.message),'err')});

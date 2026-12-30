@@ -480,6 +480,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (['/', '/docs', '/new', '/snippets', '/login', '/daftar', '/lupa', '/reset', '/akun'].includes(u.pathname) || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
       const base = 'https://valenygy.cv';
+      // Buat snippet wajib login: tamu diarahkan masuk dulu, balik lagi ke /new sesudahnya.
+      if (u.pathname === '/new' && !currentUser(req)) {
+        res.writeHead(302, { location: '/login?next=' + encodeURIComponent('/new'), 'cache-control': 'no-store' });
+        return res.end();
+      }
       if (u.pathname.startsWith('/s/')) {
         const id = u.pathname.slice(3);
         const s = loadSnippet(id);
@@ -608,6 +613,9 @@ const server = http.createServer(async (req, res) => {
       return ok(res, list);
     }
     if (u.pathname === '/api/snippet' && req.method === 'POST') {
+      const me = currentUser(req);
+      if (!me) return fail(res, 401, 'Masuk dulu ya, buat snippet harus login.');
+      if (!sameOrigin(req)) return fail(res, 403, 'Origin tidak dikenal.');
       if (snipRateLimited(ip)) return fail(res, 429, 'Terlalu sering simpan, coba lagi sebentar.');
       let data;
       try { data = JSON.parse(await readBody(req, 700 * 1024)); } catch { return fail(res, 400, 'Body harus JSON, maks 512 KB isi.'); }
@@ -618,9 +626,7 @@ const server = http.createServer(async (req, res) => {
       const filename = String(data.filename || '').replace(/[^\w.\- ]/g, '').slice(0, 120);
       const ext = (filename.split('.').pop() || '').toLowerCase();
       const days = [0, 1, 7, 30].includes(Number(data.expires_days)) ? Number(data.expires_days) : 0;
-      const me = currentUser(req);
       const visibility = data.visibility === 'private' ? 'private' : 'public';
-      if (visibility === 'private' && !me) return fail(res, 401, 'Snippet privat harus masuk dulu ya.');
       const s = {
         id: newId(),
         title: String(data.title || '').slice(0, 120),

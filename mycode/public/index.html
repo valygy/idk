@@ -131,6 +131,25 @@ footer a:hover{color:var(--ink)}
 .adminrow .grow span{color:var(--dim);font:12.5px var(--mono);word-break:break-all}
 .adminrow button,.adminrow a.btn{min-height:42px;padding:8px 14px;font-size:13.5px}
 .badge.admin{background:var(--orange);color:#fff}
+.avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);object-fit:cover;background:var(--lime);flex:none;display:inline-flex;align-items:center;justify-content:center;font:800 18px var(--sans);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.sm{width:24px;height:24px;font-size:11px;border-width:1.5px;vertical-align:-6px}
+.avatar.lg{width:96px;height:96px;font-size:38px}
+.verified{display:inline-flex;vertical-align:-3px;margin-left:5px;color:#e11d2e}
+.verified svg{width:19px;height:19px;display:block}
+.verified.sm svg{width:14px;height:14px}
+.profilehead{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:44px 0 8px}
+.profilehead h1{font-size:clamp(32px,7vw,52px);letter-spacing:-1.8px;line-height:1.02;margin:0;font-weight:850;word-break:break-word}
+.profilehead .handle{color:var(--dim);font:15px var(--mono);margin-top:4px}
+.profilehead .bio{margin:10px 0 0;max-width:56ch}
+.profileform{border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:20px;box-shadow:8px 8px 0 var(--lime);margin:24px 0}
+.profileform .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.ownerline{display:inline-flex;align-items:center;gap:6px}
+.ownerline a{font-weight:700;text-decoration:none}
+.admin-edit-user{border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:20px;box-shadow:8px 8px 0 var(--lime);margin:20px 0}
+.checkline{display:flex;gap:10px;align-items:center;font:700 14px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink)}
+.checkline input{width:22px;height:22px;min-height:22px;accent-color:#e11d2e}
+@media(max-width:760px){.profilehead{padding:32px 0 4px;gap:14px}.avatar.lg{width:76px;height:76px;font-size:30px}.profileform,.admin-edit-user{box-shadow:5px 5px 0 var(--lime);padding:16px}}
 #admin-edit{border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:20px;box-shadow:8px 8px 0 var(--lime);margin:20px 0}
 #admin-edit textarea{min-height:38vh}
 @media(max-width:900px){
@@ -317,14 +336,39 @@ ul.list li a{min-height:112px;padding:10px}
 </main>
 
 <main id="account" class="hidden">
-<div class="pagehead"><h1 id="acc-title">Akun saya</h1><p id="acc-sub">Memuat…</p></div>
+<div class="profilehead"><span id="acc-avatar"></span><div style="flex:1;min-width:min(100%,220px)">
+<h1 id="acc-title">Akun saya</h1><p class="handle" id="acc-handle"></p><p class="bio" id="acc-bio"></p>
+<p class="meta" id="acc-sub">Memuat…</p></div></div>
 <div class="bar">
 <a class="btn primary" href="/new">+ Buat snippet</a>
+<a class="btn" id="acc-profile" href="#">Lihat profil publik</a>
 <a class="btn hidden" id="acc-admin" href="/admin">Panel admin</a>
 <button type="button" id="acc-logout">Keluar</button>
 </div>
+<form class="profileform" id="profile-form">
+<h2 class="sec" style="font-size:26px;margin-bottom:16px">Edit profil</h2>
+<div class="row"><span id="pf-avatar"></span>
+<div><button type="button" id="pf-pick">Ganti foto</button>
+<button type="button" id="pf-remove" class="delbtn">Hapus foto</button>
+<input type="file" id="pf-file" accept="image/png,image/jpeg,image/webp" class="hidden">
+<p class="meta">PNG/JPG/WebP, otomatis dikecilin biar ringan.</p></div></div>
+<div class="grid" style="margin-top:0">
+<div><label for="pf-display">Display name</label><input id="pf-display" maxlength="40" placeholder="Nama tampilan"></div>
+<div><label for="pf-bio">Bio</label><input id="pf-bio" maxlength="160" placeholder="Bio singkat"></div>
+</div>
+<div class="msg" id="pf-msg" aria-live="polite"></div>
+<button type="submit" class="primary">Simpan profil</button>
+</form>
 <h2 class="sec" style="margin-top:28px">Snippet saya</h2>
 <ul class="list" id="acc-list"><li class="empty">Memuat…</li></ul>
+</main>
+
+<main id="profile" class="hidden">
+<div class="profilehead"><span id="pr-avatar"></span><div style="flex:1;min-width:min(100%,220px)">
+<h1 id="pr-title">Memuat…</h1><p class="handle" id="pr-handle"></p><p class="bio" id="pr-bio"></p>
+<p class="meta" id="pr-sub"></p></div></div>
+<h2 class="sec" style="margin-top:32px">Snippet</h2>
+<ul class="list" id="pr-list"><li class="empty">Memuat…</li></ul>
 </main>
 
 <main id="admin" class="hidden">
@@ -337,6 +381,22 @@ ul.list li a{min-height:112px;padding:10px}
 </div>
 <div id="admin-users">
 <div class="tools" style="grid-template-columns:1fr"><input id="admin-uq" type="search" placeholder="Cari username atau email…" aria-label="Cari user"></div>
+<div id="admin-user-edit" class="admin-edit-user hidden">
+<h2 class="sec" style="font-size:26px;margin-bottom:14px">Setting user</h2>
+<div class="row" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><span id="au-avatar"></span>
+<div><button type="button" id="au-pick">Ganti foto user</button>
+<button type="button" id="au-remove" class="delbtn">Hapus foto</button>
+<input type="file" id="au-file" accept="image/png,image/jpeg,image/webp" class="hidden"></div></div>
+<div class="grid" style="margin-top:0">
+<div><label for="au-username">Username</label><input id="au-username" maxlength="24"></div>
+<div><label for="au-display">Display name</label><input id="au-display" maxlength="40"></div>
+<div><label for="au-email">Email</label><input id="au-email" type="email" maxlength="120"></div>
+<div><label for="au-bio">Bio</label><input id="au-bio" maxlength="160"></div>
+</div>
+<label class="checkline"><input type="checkbox" id="au-verified"> Centang merah (terverifikasi)</label>
+<div class="bar"><button type="button" class="primary" id="au-save">Simpan setting user</button>
+<button type="button" id="au-cancel">Batal</button></div>
+</div>
 <div id="admin-ulist"><div class="empty">Memuat…</div></div>
 </div>
 <div id="admin-snips" class="hidden">
@@ -366,6 +426,35 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function copyText(t,btn){var o=btn.textContent;navigator.clipboard.writeText(t).then(function(){btn.textContent='Tersalin';setTimeout(function(){btn.textContent=o},1200)}).catch(function(){btn.textContent='Gagal salin';setTimeout(function(){btn.textContent=o},1200)})}
 function ago(ts){var d=Date.now()-ts;if(d<6e4)return'baru saja';if(d<36e5)return Math.floor(d/6e4)+' mnt lalu';if(d<864e5)return Math.floor(d/36e5)+' jam lalu';if(d<2592e6)return Math.floor(d/864e5)+' hari lalu';return new Date(ts).toLocaleDateString('id-ID')}
 function fmtSize(b){if(b==null)return'';if(b<1024)return b+' B';return (b/1024).toFixed(b<10240?1:0)+' KB'}
+function verifiedBadge(sm){return '<span class="verified'+(sm?' sm':'')+'" title="Terverifikasi" aria-label="Terverifikasi"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 2 3.1-.5 1 3 3 1-.5 3.1 2 2.5-2 2.5.5 3.1-3 1-1 3-3.1-.5-2.5 2-2.5-2-3.1.5-1-3-3-1 .5-3.1-2-2.5 2-2.5L2.9 7.3l3-1 1-3 3.1.5z"/><path d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z" fill="#fff"/></svg></span>'}
+function avatarHtml(u,cls){
+  var name=(u&&(u.displayName||u.username))||'?';
+  var initial=esc(String(name).trim().charAt(0).toUpperCase()||'?');
+  if(u&&u.avatar)return '<span class="avatar '+(cls||'')+'"><img src="'+esc(u.avatar)+'" alt="Foto '+esc(name)+'"></span>';
+  return '<span class="avatar '+(cls||'')+'" aria-hidden="true">'+initial+'</span>';
+}
+function ownerHtml(s,sm){
+  if(!s||!s.owner)return '';
+  var u={username:s.owner,displayName:s.ownerDisplayName||s.owner,avatar:s.ownerAvatar};
+  return '<span class="ownerline">'+avatarHtml(u,'sm')+'<a href="/u/'+encodeURIComponent(s.owner)+'">'+esc(u.displayName)+'</a>'+(s.ownerVerified?verifiedBadge(true):'')+'</span>';
+}
+function readAvatarFile(file,cb){
+  if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){cb(null,'Foto harus PNG, JPG, atau WebP.');return}
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+    try{
+      var size=256,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+      var ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height);
+      var w=img.width*scale,h=img.height*scale;
+      ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+      URL.revokeObjectURL(url);
+      cb(canvas.toDataURL('image/jpeg',0.85),null);
+    }catch(e){URL.revokeObjectURL(url);cb(null,'Gagal baca foto.')}
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);cb(null,'Gagal baca foto.')};
+  img.src=url;
+}
 
 /* ---------- syntax highlight ringan, tanpa library ---------- */
 var EXT={js:'javascript',mjs:'javascript',cjs:'javascript',jsx:'javascript',valen:'javascript',ts:'typescript',tsx:'typescript',py:'python',html:'html',htm:'html',xml:'html',vue:'html',css:'css',scss:'css',json:'json',sh:'bash',bash:'bash',zsh:'bash',php:'php',java:'java',go:'go',rs:'rust',sql:'sql',md:'markdown',markdown:'markdown',yml:'yaml',yaml:'yaml',toml:'yaml',ini:'yaml',env:'bash',c:'c',h:'c',cpp:'cpp',cc:'cpp',cxx:'cpp',hpp:'cpp',cs:'csharp',rb:'ruby',lua:'lua',kt:'kotlin',kts:'kotlin',swift:'swift',r:'r',pl:'perl',txt:'text',val:'text'};
@@ -468,7 +557,8 @@ function codeBlock(code,lang){
 }
 function snipItem(s){
   return '<li><a href="/s/'+esc(s.id)+'"><span class="t"><b>'+esc(s.title||s.filename||'Tanpa judul')+'</b>'+
-  '<span>'+esc(s.filename||s.id)+(s.owner?' · @'+esc(s.owner):'')+(s.lines?' · '+s.lines+' baris':'')+(s.bytes?' · '+fmtSize(s.bytes):'')+'</span></span>'+
+  '<span>'+esc(s.filename||s.id)+(s.lines?' · '+s.lines+' baris':'')+(s.bytes?' · '+fmtSize(s.bytes):'')+'</span>'+
+  (s.owner?'<span>'+ownerHtml(s,true)+' <span style="color:var(--dim)">@'+esc(s.owner)+'</span></span>':'')+'</span>'+
   '<span class="badges">'+(s.visibility==='private'?'<span class="badge priv">privat</span>':'')+
   '<span class="badge">'+esc(langOf(s.filename,s.language))+'</span></span>'+
   '<span class="m">'+ago(s.created)+' · '+esc(s.id)+'</span></a></li>';
@@ -480,13 +570,14 @@ function fetchSnippets(){
 /* ---------- routing ---------- */
 var path=location.pathname;
 var viewMatch=path.match(/^\/s\/([A-Za-z0-9_-]+)$/);
+var profileMatch=path.match(/^\/u\/([A-Za-z0-9_.-]+)$/);
 var ME=null;
 function renderNav(){
   $('nav-admin').innerHTML=(ME&&ME.isAdmin)?'<a href="/admin" id="nav-admin-link">Admin</a>':'';
   if(path==='/admin'&&$('nav-admin-link'))$('nav-admin-link').classList.add('on');
   var el=$('nav-auth');
   if(ME){
-    el.innerHTML='<a href="/akun" id="nav-me">@'+esc(ME.username)+'</a>'+
+    el.innerHTML='<a href="/akun" id="nav-me">'+avatarHtml(ME,'sm')+' '+esc(ME.displayName||ME.username)+(ME.verified?verifiedBadge(true):'')+'</a>'+
       '<a href="#" id="nav-logout">Keluar</a>';
     $('nav-logout').onclick=function(ev){ev.preventDefault();logout()};
   }else{
@@ -501,7 +592,8 @@ fetch('/api/auth/me').then(function(r){return r.json()}).then(function(d){
   if(path==='/akun')showAccount();
   if(path==='/admin')showAdmin();
 }).catch(function(){renderNav()});
-if(viewMatch)showView(viewMatch[1]);
+if(profileMatch)showProfile(decodeURIComponent(profileMatch[1]));
+else if(viewMatch)showView(viewMatch[1]);
 else if(path==='/new')showCreate();
 else if(path==='/snippets')showList();
 else if(path==='/login')showAuth('login');
@@ -562,14 +654,60 @@ function showAuth(mode){
   };
 }
 
+function showProfile(username){
+  $('home').classList.add('hidden');$('profile').classList.remove('hidden');
+  fetch('/api/users/'+encodeURIComponent(username)).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+  .then(function(x){
+    if(!x.ok||!x.d.status){$('pr-title').textContent='Profil tidak ditemukan';$('pr-sub').textContent=x.d.message||'';$('pr-list').innerHTML='';return}
+    var pr=x.d.result.profile,list=x.d.result.snippets||[];
+    document.title=pr.displayName+' (@'+pr.username+') — MyCode';
+    $('pr-avatar').innerHTML=avatarHtml(pr,'lg');
+    $('pr-title').innerHTML=esc(pr.displayName)+(pr.verified?verifiedBadge(false):'');
+    $('pr-handle').textContent='@'+pr.username;
+    $('pr-bio').textContent=pr.bio||'';
+    $('pr-sub').textContent=list.length+' snippet · bergabung '+new Date(pr.created).toLocaleDateString('id-ID');
+    $('pr-list').innerHTML=list.length?list.map(snipItem).join(''):'<li class="empty">Belum ada snippet publik.</li>';
+  }).catch(function(e){$('pr-title').textContent='Gagal memuat';$('pr-sub').textContent=e.message});
+}
+
 function showAccount(){
   $('home').classList.add('hidden');$('account').classList.remove('hidden');
   document.title='Akun saya — MyCode';
   if(!ME){location.href='/login';return}
-  $('acc-title').textContent='@'+ME.username;
+  $('acc-avatar').innerHTML=avatarHtml(ME,'lg');
+  $('acc-title').innerHTML=esc(ME.displayName||ME.username)+(ME.verified?verifiedBadge(false):'');
+  $('acc-handle').textContent='@'+ME.username;
+  $('acc-bio').textContent=ME.bio||'';
   $('acc-sub').textContent=ME.email+' · bergabung '+new Date(ME.created).toLocaleDateString('id-ID');
+  $('acc-profile').href='/u/'+encodeURIComponent(ME.username);
   $('acc-logout').onclick=logout;
   if(ME.isAdmin)$('acc-admin').classList.remove('hidden');
+  var pendingAvatar=undefined;
+  $('pf-avatar').innerHTML=avatarHtml(ME,'');
+  $('pf-display').value=ME.displayName||ME.username;
+  $('pf-bio').value=ME.bio||'';
+  function pfMsg(t,cls){var m=$('pf-msg');m.className='msg '+cls;m.textContent=t}
+  $('pf-pick').onclick=function(){$('pf-file').click()};
+  $('pf-file').onchange=function(){
+    readAvatarFile(this.files[0],function(dataUrl,err){
+      if(err){pfMsg(err,'err');return}
+      pendingAvatar=dataUrl;
+      $('pf-avatar').innerHTML='<span class="avatar"><img src="'+dataUrl+'" alt="Pratinjau foto"></span>';
+      pfMsg('Foto siap, klik Simpan profil.','ok');
+    });
+  };
+  $('pf-remove').onclick=function(){pendingAvatar=null;$('pf-avatar').innerHTML=avatarHtml({displayName:ME.displayName||ME.username,username:ME.username},'');pfMsg('Foto bakal dihapus pas disimpan.','ok')};
+  $('profile-form').onsubmit=function(ev){
+    ev.preventDefault();
+    var body={displayName:$('pf-display').value.trim(),bio:$('pf-bio').value.trim()};
+    if(pendingAvatar!==undefined)body.avatar=pendingAvatar;
+    fetch('/api/profile',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+    .then(function(x){
+      if(!x.ok||!x.d.status){pfMsg(x.d.message||'Gagal simpan profil.','err');return}
+      ME=x.d.result.user;renderNav();showAccount();pfMsg('Profil tersimpan.','ok');
+    }).catch(function(e){pfMsg('Gagal: '+e.message,'err')});
+  };
   fetch('/api/my/snippets').then(function(r){return r.json()}).then(function(d){
     var list=d.result||[];
     $('acc-list').innerHTML=list.length?list.map(function(s){
@@ -624,14 +762,17 @@ function showAdmin(){
   }
   $('admin-uq').addEventListener('input',renderUsers);
   $('admin-sq').addEventListener('input',renderSnips);
+  var editingUser=null,pendingUserAvatar=undefined;
   function renderUsers(){
     var q=$('admin-uq').value.toLowerCase();
-    var rows=users.filter(function(u){return !q||(u.username+' '+u.email).toLowerCase().indexOf(q)>-1});
+    var rows=users.filter(function(u){return !q||(u.username+' '+u.email+' '+(u.displayName||'')).toLowerCase().indexOf(q)>-1});
     $('admin-ulist').innerHTML=rows.length?rows.map(function(u){
-      return '<div class="adminrow"><span class="grow"><b>@'+esc(u.username)+
+      return '<div class="adminrow">'+avatarHtml(u,'')+'<span class="grow"><b>'+esc(u.displayName||u.username)+(u.verified?verifiedBadge(true):'')+
       (u.isAdmin?' <span class="badge admin">admin</span>':'')+'</b>'+
-      '<span>'+esc(u.email)+' · gabung '+new Date(u.created).toLocaleDateString('id-ID')+
+      '<span>@'+esc(u.username)+' · '+esc(u.email)+' · gabung '+new Date(u.created).toLocaleDateString('id-ID')+
       ' · '+u.snippet+' snippet · '+u.session_aktif+' session aktif</span></span>'+
+      '<a class="btn" href="/u/'+encodeURIComponent(u.username)+'">Profil</a>'+
+      '<button type="button" data-act="setting" data-id="'+esc(u.id)+'">Setting</button>'+
       '<button type="button" data-act="snips" data-id="'+esc(u.id)+'">Snippetnya</button>'+
       (u.isAdmin?'':'<button type="button" data-act="pw" data-id="'+esc(u.id)+'">Reset password</button>'+
       '<button type="button" class="delbtn" data-act="deluser" data-id="'+esc(u.id)+'">Hapus user</button>')+
@@ -644,6 +785,17 @@ function showAdmin(){
   function userAction(act,id){
     var u=users.filter(function(x){return x.id===id})[0];if(!u)return;
     if(act==='snips'){setTab(false);$('admin-sq').value=u.username;renderSnips();return}
+    if(act==='setting'){
+      editingUser=id;pendingUserAvatar=undefined;
+      $('au-avatar').innerHTML=avatarHtml(u,'');
+      $('au-username').value=u.username;$('au-username').disabled=!!u.isAdmin;
+      $('au-display').value=u.displayName||u.username;
+      $('au-email').value=u.email;$('au-bio').value=u.bio||'';
+      $('au-verified').checked=!!u.verified;$('au-verified').disabled=!!u.isAdmin;
+      $('admin-user-edit').classList.remove('hidden');
+      $('admin-user-edit').scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
     if(act==='pw'){
       var pw=prompt('Password baru buat @'+u.username+' (min. 8 karakter). Session dia bakal dimatikan semua:');
       if(!pw)return;
@@ -705,6 +857,29 @@ function showAdmin(){
   }
   function closeEdit(){editing=null;$('admin-edit').classList.add('hidden')}
   $('ae-cancel').onclick=closeEdit;
+  $('au-cancel').onclick=function(){editingUser=null;$('admin-user-edit').classList.add('hidden')};
+  $('au-pick').onclick=function(){$('au-file').click()};
+  $('au-file').onchange=function(){
+    readAvatarFile(this.files[0],function(dataUrl,err){
+      if(err){showMsg(esc(err),'err');return}
+      pendingUserAvatar=dataUrl;
+      $('au-avatar').innerHTML='<span class="avatar"><img src="'+dataUrl+'" alt="Pratinjau foto"></span>';
+    });
+  };
+  $('au-remove').onclick=function(){pendingUserAvatar=null;$('au-avatar').innerHTML=avatarHtml({displayName:$('au-display').value||'?'},'')};
+  $('au-save').onclick=function(){
+    if(!editingUser)return;
+    var btn=this;btn.disabled=true;btn.textContent='Menyimpan…';
+    var body={username:$('au-username').value.trim(),displayName:$('au-display').value.trim(),
+      email:$('au-email').value.trim(),bio:$('au-bio').value.trim(),verified:$('au-verified').checked};
+    if(pendingUserAvatar!==undefined)body.avatar=pendingUserAvatar;
+    api('/api/admin/users/'+encodeURIComponent(editingUser),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+    .then(function(x){
+      btn.disabled=false;btn.textContent='Simpan setting user';
+      if(x.ok){showMsg('Setting user @'+esc(x.d.result.user.username)+' tersimpan.','ok');editingUser=null;$('admin-user-edit').classList.add('hidden');load()}
+      else showMsg(esc(x.d.message||'Gagal simpan setting user.'),'err');
+    });
+  };
   $('ae-save').onclick=function(){
     if(!editing)return;
     var btn=this;btn.disabled=true;btn.textContent='Menyimpan…';
@@ -824,8 +999,9 @@ function showView(id){
     var s=x.d.result,lang=langOf(s.filename,s.language);
     document.title=(s.title||s.filename||'Snippet')+' — MyCode';
     $('vtitle').textContent=s.title||s.filename||'Tanpa judul';
-    $('vmeta').textContent=[s.filename,lang,s.id,s.owner?'@'+s.owner:null,
-      s.visibility==='private'?'privat':null,new Date(s.created).toLocaleString('id-ID'),
+    $('vmeta').innerHTML=[esc(s.filename||''),esc(lang),esc(s.id),
+      s.owner?ownerHtml(s,true)+' <span>@'+esc(s.owner)+'</span>':null,
+      s.visibility==='private'?'privat':null,esc(new Date(s.created).toLocaleString('id-ID')),
       s.content.split('\n').length+' baris',fmtSize(new Blob([s.content]).size)].filter(Boolean).join(' · ');
     if(ME&&(s.owner===ME.username||ME.isAdmin)){
       $('vdel').classList.remove('hidden');

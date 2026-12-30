@@ -234,8 +234,11 @@ function allSnippets() {
     .filter(Boolean).sort((a, b) => b.created - a.created);
 }
 function snippetMeta(x) {
+  const op = typeof ownerProfile === 'function' ? ownerProfile(x) : null;
   return { id: x.id, title: x.title, filename: x.filename, language: x.language, created: x.created,
     expires: x.expires || null, owner: x.owner || null, ownerId: x.ownerId || null,
+    ownerDisplayName: op ? op.displayName : null, ownerVerified: op ? op.verified : false,
+    ownerAvatar: op ? op.avatar : null,
     visibility: x.visibility || 'public', bytes: Buffer.byteLength(x.content || ''),
     lines: (x.content || '').split('\n').length };
 }
@@ -288,7 +291,61 @@ function verifyPassword(pw, stored) {
 }
 const ADMIN_USERNAME = 'valen';
 const isAdmin = u => !!u && u.username.toLowerCase() === ADMIN_USERNAME;
-const publicUser = u => u ? { id: u.id, username: u.username, email: u.email, created: u.created, isAdmin: isAdmin(u) } : null;
+const AVATAR_DIR = path.join(DATA_ROOT, 'avatars');
+fs.mkdirSync(AVATAR_DIR, { recursive: true });
+function avatarUrl(u) {
+  return u && u.avatar ? '/avatar/' + encodeURIComponent(u.username) + '?v=' + (u.avatarUpdated || 0) : null;
+}
+function profileOf(u) {
+  if (!u) return null;
+  return { username: u.username, displayName: u.displayName || u.username, bio: u.bio || '',
+    verified: !!u.verified || isAdmin(u), isAdmin: isAdmin(u), avatar: avatarUrl(u), created: u.created };
+}
+const publicUser = u => u ? { id: u.id, username: u.username, email: u.email, created: u.created,
+  displayName: u.displayName || u.username, bio: u.bio || '', verified: !!u.verified || isAdmin(u),
+  avatar: avatarUrl(u), isAdmin: isAdmin(u) } : null;
+function ownerProfile(x) {
+  const u = (x.ownerId && authDb.users.find(y => y.id === x.ownerId)) ||
+    (x.owner && authDb.users.find(y => y.username.toLowerCase() === String(x.owner).toLowerCase())) || null;
+  return u ? profileOf(u) : null;
+}
+function saveAvatar(user, dataUrl) {
+  const m = String(dataUrl || '').match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) throw new Error('Foto harus PNG, JPG, atau WebP.');
+  const buf = Buffer.from(m[2], 'base64');
+  if (!buf.length || buf.length > 400 * 1024) throw new Error('Foto kegedean, maks 400 KB.');
+  const magic = { png: [0x89, 0x50, 0x4e, 0x47], jpeg: [0xff, 0xd8, 0xff] }[m[1]];
+  if (magic && !magic.every((b, i) => buf[i] === b)) throw new Error('File foto tidak valid.');
+  if (m[1] === 'webp' && buf.toString('ascii', 0, 4) !== 'RIFF') throw new Error('File foto tidak valid.');
+  const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+  for (const e of ['png', 'jpg', 'webp']) { try { fs.unlinkSync(path.join(AVATAR_DIR, user.id + '.' + e)); } catch {} }
+  fs.writeFileSync(path.join(AVATAR_DIR, user.id + '.' + ext), buf);
+  user.avatar = ext; user.avatarUpdated = Date.now();
+}
+function removeAvatar(user) {
+  for (const e of ['png', 'jpg', 'webp']) { try { fs.unlinkSync(path.join(AVATAR_DIR, user.id + '.' + e)); } catch {} }
+  user.avatar = null; user.avatarUpdated = Date.now();
+}
+// Migrasi: valen = admin terverifikasi (centang merah); snippet lama tanpa owner -> milik valen.
+(function migrateProfiles() {
+  let changed = false;
+  for (const u of authDb.users) {
+    if (!u.displayName) { u.displayName = u.username; changed = true; }
+    if (u.bio === undefined) { u.bio = ''; changed = true; }
+    if (isAdmin(u) && !u.verified) { u.verified = true; changed = true; }
+  }
+  const valen = authDb.users.find(u => isAdmin(u));
+  if (valen) {
+    for (const x of allSnippets()) {
+      if (!x.ownerId) {
+        x.ownerId = valen.id; x.owner = valen.username;
+        fs.writeFileSync(path.join(SNIP_DIR, x.id + '.json'), JSON.stringify(x));
+        changed = true;
+      }
+    }
+  }
+  if (changed) saveAuth();
+})();
 function findUser(identifier) {
   const key = String(identifier || '').trim().toLowerCase();
   return authDb.users.find(u => u.username.toLowerCase() === key || u.email.toLowerCase() === key) || null;
@@ -501,7 +558,18 @@ const server = http.createServer(async (req, res) => {
         description: snippetDescription(s), content: s.content, id: s.id,
       });
     }
-    if (['/', '/docs', '/new', '/snippets', '/login', '/daftar', '/lupa', '/reset', '/akun', '/admin'].includes(u.pathname) || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
+    const avatarMatch = u.pathname.match(/^\/avatar\/([A-Za-z0-9_.-]+)$/);
+    if (avatarMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+      const target = authDb.users.find(y => y.username.toLowerCase() === decodeURIComponent(avatarMatch[1]).toLowerCase());
+      if (!target || !target.avatar) return fail(res, 404, 'Foto tidak ditemukan.');
+      try {
+        const buf = fs.readFileSync(path.join(AVATAR_DIR, target.id + '.' + target.avatar));
+        res.writeHead(200, { 'content-type': target.avatar === 'jpg' ? 'image/jpeg' : 'image/' + target.avatar,
+          'content-length': buf.length, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' });
+        return res.end(req.method === 'HEAD' ? undefined : buf);
+      } catch { return fail(res, 404, 'Foto tidak ditemukan.'); }
+    }
+    if (['/', '/docs', '/new', '/snippets', '/login', '/daftar', '/lupa', '/reset', '/akun', '/admin'].includes(u.pathname) || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname) || /^\/u\/[A-Za-z0-9_.-]+$/.test(u.pathname)) {
       const base = 'https://valenygy.cv';
       // Buat snippet wajib login: tamu diarahkan masuk dulu, balik lagi ke /new sesudahnya.
       if (u.pathname === '/admin') {
@@ -515,6 +583,20 @@ const server = http.createServer(async (req, res) => {
       if (u.pathname === '/new' && !currentUser(req)) {
         res.writeHead(302, { location: '/login?next=' + encodeURIComponent('/new'), 'cache-control': 'no-store' });
         return res.end();
+      }
+      if (u.pathname.startsWith('/u/')) {
+        const uname = decodeURIComponent(u.pathname.slice(3));
+        const target = authDb.users.find(y => y.username.toLowerCase() === uname.toLowerCase());
+        if (!target) return sendPage(req, res, {
+          title: 'Profil tidak ditemukan — MyCode', description: 'User ini tidak ada di MyCode.',
+          url: base + u.pathname, image: base + '/og.png',
+        }, 404);
+        const prof = profileOf(target);
+        return sendPage(req, res, {
+          title: prof.displayName + ' (@' + target.username + ') — MyCode',
+          description: prof.bio || ('Snippet oleh ' + prof.displayName + ' (@' + target.username + ') di MyCode.'),
+          url: base + '/u/' + target.username, image: base + '/og.png',
+        });
       }
       if (u.pathname.startsWith('/s/')) {
         const id = u.pathname.slice(3);
@@ -571,6 +653,8 @@ const server = http.createServer(async (req, res) => {
         const user = {
           id: crypto.randomBytes(9).toString('base64url'),
           username, email, passwordHash: hashPassword(password), created: Date.now(),
+          displayName: String(data.displayName || username).trim().slice(0, 40) || username,
+          bio: '', verified: username.toLowerCase() === ADMIN_USERNAME, avatar: null, avatarUpdated: 0,
         };
         authDb.users.push(user);
         startSession(req, res, user);
@@ -634,6 +718,34 @@ const server = http.createServer(async (req, res) => {
       }
       return fail(res, 404, 'Endpoint auth tidak ditemukan.');
     }
+    if (u.pathname === '/api/profile' && (req.method === 'PUT' || req.method === 'PATCH')) {
+      const me = currentUser(req);
+      if (!me) return fail(res, 401, 'Masuk dulu ya.');
+      if (!sameOrigin(req)) return fail(res, 403, 'Origin tidak dikenal.');
+      let data; try { data = await readJson(req, 700 * 1024); } catch { return fail(res, 400, 'Body harus JSON.'); }
+      if (data.displayName !== undefined) {
+        const dn = String(data.displayName || '').trim();
+        if (!dn || dn.length > 40) return fail(res, 400, 'Display name 1-40 karakter.');
+        me.displayName = dn;
+      }
+      if (data.bio !== undefined) me.bio = String(data.bio || '').trim().slice(0, 160);
+      try {
+        if (data.avatar) saveAvatar(me, data.avatar);
+        else if (data.avatar === null) removeAvatar(me);
+      } catch (e) { return fail(res, 400, e.message); }
+      saveAuth();
+      return ok(res, { user: publicUser(me) });
+    }
+    const userProfileMatch = u.pathname.match(/^\/api\/users\/([A-Za-z0-9_.-]+)$/);
+    if (userProfileMatch && req.method === 'GET') {
+      const target = authDb.users.find(y => y.username.toLowerCase() === decodeURIComponent(userProfileMatch[1]).toLowerCase());
+      if (!target) return fail(res, 404, 'User tidak ditemukan.');
+      const me = currentUser(req);
+      const snips = allSnippets()
+        .filter(x => (x.ownerId === target.id || (x.owner && x.owner.toLowerCase() === target.username.toLowerCase())) && canViewSnippet(x, me))
+        .map(snippetMeta);
+      return ok(res, { profile: profileOf(target), snippets: snips, total_snippet: snips.length });
+    }
     if (u.pathname.startsWith('/api/admin/')) {
       const me = currentUser(req);
       if (!me) return fail(res, 401, 'Masuk dulu ya.');
@@ -655,6 +767,8 @@ const server = http.createServer(async (req, res) => {
         const snips = allSnippets();
         const list = [...authDb.users].sort((a, b) => b.created - a.created).map(u2 => ({
           id: u2.id, username: u2.username, email: u2.email, created: u2.created,
+          displayName: u2.displayName || u2.username, bio: u2.bio || '',
+          verified: !!u2.verified || isAdmin(u2), avatar: avatarUrl(u2),
           isAdmin: isAdmin(u2),
           snippet: snips.filter(x => x.ownerId === u2.id).length,
           session_aktif: authDb.sessions.filter(x => x.userId === u2.id && x.expires > Date.now()).length,
@@ -662,12 +776,53 @@ const server = http.createServer(async (req, res) => {
         return ok(res, list);
       }
       const adminUserMatch = u.pathname.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]+)$/);
+      if (adminUserMatch && (req.method === 'PUT' || req.method === 'PATCH')) {
+        const target = authDb.users.find(u2 => u2.id === adminUserMatch[1]);
+        if (!target) return fail(res, 404, 'User tidak ditemukan.');
+        let data; try { data = await readJson(req, 700 * 1024); } catch { return fail(res, 400, 'Body harus JSON.'); }
+        if (data.displayName !== undefined) {
+          const dn = String(data.displayName || '').trim();
+          if (!dn || dn.length > 40) return fail(res, 400, 'Display name 1-40 karakter.');
+          target.displayName = dn;
+        }
+        if (data.bio !== undefined) target.bio = String(data.bio || '').trim().slice(0, 160);
+        if (data.email !== undefined) {
+          const email = String(data.email || '').trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return fail(res, 400, 'Email tidak valid.');
+          if (authDb.users.some(u2 => u2.id !== target.id && u2.email === email)) return fail(res, 409, 'Email sudah dipakai user lain.');
+          target.email = email;
+        }
+        if (data.username !== undefined && String(data.username).trim() !== target.username) {
+          if (isAdmin(target)) return fail(res, 403, 'Username admin valen tidak bisa diganti.');
+          const username = String(data.username || '').trim();
+          if (!/^[A-Za-z0-9_.-]{3,24}$/.test(username)) return fail(res, 400, 'Username 3-24 karakter: huruf, angka, titik, strip, underscore.');
+          if (authDb.users.some(u2 => u2.id !== target.id && u2.username.toLowerCase() === username.toLowerCase()))
+            return fail(res, 409, 'Username sudah dipakai, coba yang lain.');
+          const old = target.username; target.username = username;
+          for (const x of allSnippets()) if (x.ownerId === target.id) {
+            x.owner = username; fs.writeFileSync(path.join(SNIP_DIR, x.id + '.json'), JSON.stringify(x));
+          }
+          adminLog('ganti-username-user', { dari: old, ke: username });
+        }
+        if (data.verified !== undefined) {
+          if (isAdmin(target) && !data.verified) return fail(res, 403, 'Centang merah admin tidak bisa dicabut.');
+          target.verified = !!data.verified;
+        }
+        try {
+          if (data.avatar) saveAvatar(target, data.avatar);
+          else if (data.avatar === null) removeAvatar(target);
+        } catch (e) { return fail(res, 400, e.message); }
+        saveAuth();
+        adminLog('setting-user', { username: target.username, verified: !!target.verified });
+        return ok(res, { user: { ...publicUser(target), email: target.email } });
+      }
       if (adminUserMatch && req.method === 'DELETE') {
         const target = authDb.users.find(u2 => u2.id === adminUserMatch[1]);
         if (!target) return fail(res, 404, 'User tidak ditemukan.');
         if (isAdmin(target)) return fail(res, 403, 'Akun admin tidak bisa dihapus.');
         const milik = allSnippets().filter(x => x.ownerId === target.id);
         for (const x of milik) { try { fs.unlinkSync(path.join(SNIP_DIR, x.id + '.json')); } catch {} ogCache.delete(x.id); }
+        removeAvatar(target);
         authDb.users = authDb.users.filter(u2 => u2.id !== target.id);
         authDb.sessions = authDb.sessions.filter(x => x.userId !== target.id);
         authDb.resets = authDb.resets.filter(x => x.userId !== target.id);
@@ -739,7 +894,7 @@ const server = http.createServer(async (req, res) => {
         .map(f => { try { return JSON.parse(fs.readFileSync(path.join(SNIP_DIR, f), 'utf8')); } catch { return null; } })
         .filter(s => s && s.ownerId === me.id && !(s.expires && Date.now() > s.expires))
         .sort((a, b) => b.created - a.created)
-        .map(s => ({ id: s.id, title: s.title, filename: s.filename, language: s.language, created: s.created, expires: s.expires || null, visibility: s.visibility || 'public', owner: me.username, bytes: Buffer.byteLength(s.content || ''), lines: (s.content || '').split('\n').length }));
+        .map(s => snippetMeta({ ...s, owner: me.username }));
       return ok(res, list);
     }
     if (u.pathname === '/api/snippet' && req.method === 'POST') {
@@ -778,7 +933,7 @@ const server = http.createServer(async (req, res) => {
         .map(f => { try { const s = JSON.parse(fs.readFileSync(path.join(SNIP_DIR, f), 'utf8')); return s.expires && Date.now() > s.expires ? null : s; } catch { return null; } })
         .filter(s => s && (s.visibility !== 'private' || (me && s.ownerId === me.id)))
         .sort((a, b) => b.created - a.created).slice(0, 100)
-        .map(s => ({ id: s.id, title: s.title, filename: s.filename, language: s.language, created: s.created, expires: s.expires || null, owner: s.owner || null, visibility: s.visibility || 'public', bytes: Buffer.byteLength(s.content || ''), lines: (s.content || '').split('\n').length }));
+        .map(s => snippetMeta(s));
       return ok(res, list);
     }
     const snipMatch = u.pathname.match(/^\/api\/snippet\/([A-Za-z0-9_-]+)$/);
@@ -787,7 +942,9 @@ const server = http.createServer(async (req, res) => {
       if (!s || !canViewSnippet(s, currentUser(req)))
         return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
       const { ownerId, ...pub } = s;
-      return ok(res, pub);
+      const op = ownerProfile(s);
+      return ok(res, { ...pub, ownerDisplayName: op ? op.displayName : null,
+        ownerVerified: op ? op.verified : false, ownerAvatar: op ? op.avatar : null });
     }
     if (snipMatch && req.method === 'DELETE') {
       if (!sameOrigin(req)) return fail(res, 403, 'Origin tidak dikenal.');

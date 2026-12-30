@@ -8,6 +8,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3017;
 const START = Date.now();
@@ -196,6 +197,44 @@ const routes = {
 
 const docs = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 
+// --- Snippet store: 1 file JSON per snippet di data/snippets ---
+const SNIP_DIR = process.env.DATA_DIR ? path.join(process.env.DATA_DIR, 'snippets') : path.join(__dirname, 'data', 'snippets');
+fs.mkdirSync(SNIP_DIR, { recursive: true });
+const EXT_LANG = { js: 'javascript', mjs: 'javascript', cjs: 'javascript', ts: 'typescript', py: 'python', html: 'html', css: 'css', json: 'json', sh: 'bash', php: 'php', java: 'java', go: 'go', rs: 'rust', sql: 'sql', md: 'markdown', txt: 'text', valen: 'javascript', val: 'text' };
+const snipHits = new Map();
+function snipRateLimited(ip) {
+  const now = Date.now();
+  const arr = (snipHits.get(ip) || []).filter(t => now - t < 60000);
+  arr.push(now); snipHits.set(ip, arr);
+  if (snipHits.size > 5000) snipHits.clear();
+  return arr.length > 20;
+}
+function newId() {
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  for (let tries = 0; tries < 20; tries++) {
+    let id = '';
+    for (const b of crypto.randomBytes(7)) id += chars[b % chars.length];
+    if (!fs.existsSync(path.join(SNIP_DIR, id + '.json'))) return id;
+  }
+  throw new Error('gagal bikin id');
+}
+function loadSnippet(id) {
+  if (!/^[A-Za-z0-9_-]{4,32}$/.test(id)) return null;
+  try {
+    const s = JSON.parse(fs.readFileSync(path.join(SNIP_DIR, id + '.json'), 'utf8'));
+    if (s.expires && Date.now() > s.expires) { fs.unlinkSync(path.join(SNIP_DIR, id + '.json')); return null; }
+    return s;
+  } catch { return null; }
+}
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = []; let size = 0;
+    req.on('data', c => { size += c.length; if (size > limit) { req.destroy(); reject(new Error('body kegedean')); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
@@ -204,9 +243,57 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' });
       return res.end();
     }
-    if (u.pathname === '/' || u.pathname === '/docs') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    if (u.pathname === '/' || u.pathname === '/docs' || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(docs);
+    }
+    if (u.pathname === '/api/snippet' && req.method === 'POST') {
+      if (snipRateLimited(ip)) return fail(res, 429, 'Terlalu sering simpan, coba lagi sebentar.');
+      let data;
+      try { data = JSON.parse(await readBody(req, 700 * 1024)); } catch { return fail(res, 400, 'Body harus JSON, maks 512 KB isi.'); }
+      const content = typeof data.content === 'string' ? data.content : '';
+      if (!content.trim()) return fail(res, 400, 'Isi code masih kosong.');
+      if (Buffer.byteLength(content) > 512 * 1024) return fail(res, 413, 'Isi kegedean, maks 512 KB.');
+      if (content.includes('\0')) return fail(res, 400, 'Cuma file teks/code yang bisa disimpan.');
+      const filename = String(data.filename || '').replace(/[^\w.\- ]/g, '').slice(0, 120);
+      const ext = (filename.split('.').pop() || '').toLowerCase();
+      const days = [0, 1, 7, 30].includes(Number(data.expires_days)) ? Number(data.expires_days) : 0;
+      const s = {
+        id: newId(),
+        title: String(data.title || '').slice(0, 120),
+        filename,
+        language: String(data.language || EXT_LANG[ext] || 'text').slice(0, 30),
+        content,
+        created: Date.now(),
+        expires: days ? Date.now() + days * 86400000 : null,
+      };
+      fs.writeFileSync(path.join(SNIP_DIR, s.id + '.json'), JSON.stringify(s));
+      return ok(res, { id: s.id, url: 'https://valenygy.cv/s/' + s.id, raw: 'https://valenygy.cv/raw/' + s.id });
+    }
+    if (u.pathname === '/api/snippets' && req.method === 'GET') {
+      const list = fs.readdirSync(SNIP_DIR).filter(f => f.endsWith('.json'))
+        .map(f => { try { const s = JSON.parse(fs.readFileSync(path.join(SNIP_DIR, f), 'utf8')); return s.expires && Date.now() > s.expires ? null : s; } catch { return null; } })
+        .filter(Boolean).sort((a, b) => b.created - a.created).slice(0, 20)
+        .map(({ id, title, filename, language, created }) => ({ id, title, filename, language, created }));
+      return ok(res, list);
+    }
+    const snipMatch = u.pathname.match(/^\/api\/snippet\/([A-Za-z0-9_-]+)$/);
+    if (snipMatch && req.method === 'GET') {
+      const s = loadSnippet(snipMatch[1]);
+      if (!s) return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
+      return ok(res, s);
+    }
+    const rawMatch = u.pathname.match(/^\/(raw|dl)\/([A-Za-z0-9_-]+)$/);
+    if (rawMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+      const s = loadSnippet(rawMatch[2]);
+      if (!s) return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
+      const name = s.filename || (s.id + '.txt');
+      res.writeHead(200, {
+        'content-type': 'text/plain; charset=utf-8',
+        'content-disposition': (rawMatch[1] === 'dl' ? 'attachment' : 'inline') + '; filename="' + name.replace(/"/g, '') + '"',
+        'access-control-allow-origin': '*', 'cache-control': 'no-store',
+      });
+      return res.end(s.content);
     }
     if (u.pathname === '/api' || u.pathname === '/api/') {
       return ok(res, {

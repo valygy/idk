@@ -1,0 +1,1 @@
+{"description":"MyCode — REST API publik buat bot WhatsApp, https://valygy.sitey.my","engines":{"node":">=18"},"license":"MIT","main":"index.js","name":"mycode-api","scripts":{"start":"node index.js"},"version":"1.0.0"}

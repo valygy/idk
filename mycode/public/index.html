@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyCode — REST API buat Bot WhatsApp</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0a0a0a;color:#e8e8e8}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:34px;letter-spacing:2px;margin:10px 0 4px}h1 span{color:#b6f09c}
+.sub{color:#9a9a9a;margin-bottom:26px}
+.card{border:2px solid #e8e8e8;padding:16px;margin:14px 0;background:#111;box-shadow:6px 6px 0 #2a2a2a}
+.method{display:inline-block;background:#b6f09c;color:#000;font-weight:bold;padding:2px 8px;margin-right:8px}
+code{color:#b6f09c;word-break:break-all}a{color:#8ecbff}
+.desc{color:#bdbdbd;margin-top:8px;font-size:14px}
+pre{background:#000;border:1px solid #333;padding:12px;overflow:auto;font-size:13px;color:#cfcfcf}
+button{background:#b6f09c;border:0;padding:8px 14px;font-family:inherit;font-weight:bold;cursor:pointer;margin-top:10px}
+footer{color:#777;margin-top:30px;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>MYCODE <span>API</span></h1>
+<div class="sub">REST API publik buat bot WhatsApp · tanpa API key · <span id="st">cek status…</span></div>
+
+<div class="card"><span class="method">GET</span><code>/api/status</code><div class="desc">Status server + uptime.</div></div>
+<div class="card"><span class="method">GET</span><code>/api/quote</code><div class="desc">Quote acak bahasa Indonesia.</div></div>
+<div class="card"><span class="method">GET</span><code>/api/cuaca?kota=Jakarta</code><div class="desc">Cuaca kota: suhu, kelembapan, angin, kondisi.</div></div>
+<div class="card"><span class="method">GET</span><code>/api/kurs?dari=USD&amp;ke=IDR&amp;jumlah=10</code><div class="desc">Konversi mata uang.</div></div>
+<div class="card"><span class="method">GET</span><code>/api/wa-link?nomor=6281234567890&amp;teks=halo</code><div class="desc">Bikin link wa.me dari nomor.</div></div>
+<div class="card"><span class="method">GET</span><code>/api/qr?teks=halo</code><div class="desc">QR code PNG dari teks/link.</div></div>
+<div class="card"><span class="method">GET</span><code>/api/tiktok/search?q=hindia</code><div class="desc">Cari video TikTok.</div></div>
+<div class="card"><span class="method">GET</span><code>/api/tiktok/download?url=...</code><div class="desc">Download TikTok no watermark + HD + audio.</div></div>
+<div class="card"><span class="method">POST</span><code>/api/echo</code><div class="desc">Echo body JSON (buat tes POST).</div></div>
+
+<div class="card"><b>Coba langsung</b>
+<pre id="out">klik tombol di bawah…</pre>
+<button onclick="tes()">GET /api/status</button></div>
+
+<footer>MyCode · Creator VaLen · https://valygy.sitey.my</footer>
+</div><script>
+fetch('/api/status').then(r=>r.json()).then(d=>{document.getElementById('st').textContent=d.result.online?'online ✅':'offline'})
+.catch(()=>document.getElementById('st').textContent='offline');
+function tes(){fetch('/api/status').then(r=>r.json()).then(d=>document.getElementById('out').textContent=JSON.stringify(d,null,2))}
+</script></body></html>

@@ -2,40 +2,72 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MyCode — REST API buat Bot WhatsApp</title>
+<meta name="description" content="MyCode REST API publik buat bot WhatsApp, tanpa API key.">
 <link rel="canonical" href="https://valenygy.cv/">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0a0a0a;color:#e8e8e8}
-.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
-h1{font-size:34px;letter-spacing:2px;margin:10px 0 4px}h1 span{color:#b6f09c}
-.sub{color:#9a9a9a;margin-bottom:26px}
-.card{border:2px solid #e8e8e8;padding:16px;margin:14px 0;background:#111;box-shadow:6px 6px 0 #2a2a2a}
-.method{display:inline-block;background:#b6f09c;color:#000;font-weight:bold;padding:2px 8px;margin-right:8px}
-code{color:#b6f09c;word-break:break-all}a{color:#8ecbff}
-.desc{color:#bdbdbd;margin-top:8px;font-size:14px}
-pre{background:#000;border:1px solid #333;padding:12px;overflow:auto;font-size:13px;color:#cfcfcf}
-button{background:#b6f09c;border:0;padding:8px 14px;font-family:inherit;font-weight:bold;cursor:pointer;margin-top:10px}
-footer{color:#777;margin-top:30px;font-size:13px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f4f7ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background:
+radial-gradient(560px 380px at 12% -6%,rgba(94,234,212,.55),transparent 65%),
+radial-gradient(640px 440px at 96% 4%,rgba(129,140,248,.6),transparent 65%),
+radial-gradient(520px 520px at 50% 112%,rgba(244,114,182,.42),transparent 65%),
+linear-gradient(160deg,#0b1026,#101a3d 55%,#0a0f24)}
+.wrap{max-width:860px;margin:0 auto;padding:26px 16px 56px}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 45%,rgba(255,255,255,.10));
+border:1px solid rgba(255,255,255,.32);border-radius:24px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 32px rgba(2,6,23,.28)}
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.glass{-webkit-backdrop-filter:blur(14px) saturate(165%);backdrop-filter:blur(14px) saturate(165%)}}
+.hero{padding:26px 22px;border-radius:30px;margin-bottom:16px}
+h1{font-size:clamp(34px,8vw,52px);letter-spacing:.5px;margin:0;line-height:1.05}
+h1 span{background:linear-gradient(90deg,#5eead4,#a5b4fc,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:rgba(244,247,255,.82);margin:10px 0 0;line-height:1.55}
+.pill{display:inline-block;margin-top:14px;padding:7px 13px;border-radius:999px;font-size:13px;
+background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#99f6e4;word-break:break-all}
+.card{padding:16px 18px;margin:12px 0}
+.method{display:inline-block;padding:3px 10px;margin-right:9px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.6px;
+color:#06281f;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(94,234,212,.85));
+box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(45,212,191,.35)}
+.method.post{color:#2b1065;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(196,181,253,.9));
+box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(167,139,250,.4)}
+.desc{color:rgba(244,247,255,.78);margin-top:8px;font-size:14px;line-height:1.5}
+pre{margin:12px 0 0;padding:14px;overflow:auto;font-size:13px;color:#e0f2fe;border-radius:18px;
+background:rgba(2,6,23,.38);border:1px solid rgba(255,255,255,.22);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+button{margin-top:14px;padding:11px 20px;border:1px solid rgba(255,255,255,.5);border-radius:999px;cursor:pointer;
+font:inherit;font-weight:700;color:#06281f;
+background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(94,234,212,.75));
+box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(45,212,191,.35)}
+button:active{transform:scale(.98)}
+footer{color:rgba(244,247,255,.62);margin-top:26px;font-size:13px;text-align:center}
+@media(max-width:560px){.glass{-webkit-backdrop-filter:blur(9px) saturate(150%);backdrop-filter:blur(9px) saturate(150%)}}
+@media(prefers-reduced-transparency:reduce){.glass{background:rgba(17,25,54,.92);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style></head><body><div class="wrap">
+<header class="glass hero">
 <h1>MYCODE <span>API</span></h1>
-<div class="sub">REST API publik buat bot WhatsApp · tanpa API key · <span id="st">cek status…</span><br>Base URL: <code>https://valenygy.cv</code></div>
+<p class="sub">REST API publik buat bot WhatsApp · tanpa API key<br>Base URL: <code>https://valenygy.cv</code></p>
+<span class="pill" id="st">cek status…</span>
+</header>
 
-<div class="card"><span class="method">GET</span><code>/api/status</code><div class="desc">Status server + uptime.</div></div>
-<div class="card"><span class="method">GET</span><code>/api/quote</code><div class="desc">Quote acak bahasa Indonesia.</div></div>
-<div class="card"><span class="method">GET</span><code>/api/cuaca?kota=Jakarta</code><div class="desc">Cuaca kota: suhu, kelembapan, angin, kondisi.</div></div>
-<div class="card"><span class="method">GET</span><code>/api/kurs?dari=USD&amp;ke=IDR&amp;jumlah=10</code><div class="desc">Konversi mata uang.</div></div>
-<div class="card"><span class="method">GET</span><code>/api/wa-link?nomor=6281234567890&amp;teks=halo</code><div class="desc">Bikin link wa.me dari nomor.</div></div>
-<div class="card"><span class="method">GET</span><code>/api/qr?teks=halo</code><div class="desc">QR code PNG dari teks/link.</div></div>
-<div class="card"><span class="method">GET</span><code>/api/tiktok/search?q=hindia</code><div class="desc">Cari video TikTok.</div></div>
-<div class="card"><span class="method">GET</span><code>/api/tiktok/download?url=...</code><div class="desc">Download TikTok no watermark + HD + audio.</div></div>
-<div class="card"><span class="method">POST</span><code>/api/echo</code><div class="desc">Echo body JSON (buat tes POST).</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/status</code><div class="desc">Status server + uptime.</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/quote</code><div class="desc">Quote acak bahasa Indonesia.</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/cuaca?kota=Jakarta</code><div class="desc">Cuaca kota: suhu, kelembapan, angin, kondisi.</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/kurs?dari=USD&amp;ke=IDR&amp;jumlah=10</code><div class="desc">Konversi mata uang.</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/wa-link?nomor=6281234567890&amp;teks=halo</code><div class="desc">Bikin link wa.me dari nomor.</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/qr?teks=halo</code><div class="desc">QR code PNG dari teks/link.</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/tiktok/search?q=hindia</code><div class="desc">Cari video TikTok.</div></div>
+<div class="glass card"><span class="method">GET</span><code>/api/tiktok/download?url=...</code><div class="desc">Download TikTok no watermark + HD + audio.</div></div>
+<div class="glass card"><span class="method post">POST</span><code>/api/echo</code><div class="desc">Echo body JSON (buat tes POST).</div></div>
 
-<div class="card"><b>Coba langsung</b>
+<div class="glass card"><b>Coba langsung</b>
 <pre id="out">klik tombol di bawah…</pre>
 <button onclick="tes()">GET /api/status</button></div>
 
-<footer>MyCode · Creator VaLen · domain utama https://valenygy.cv · alias https://mycode.style.dev</footer>
+<footer>MyCode · Creator VaLen · https://valenygy.cv</footer>
 </div><script>
-fetch('/api/status').then(r=>r.json()).then(d=>{document.getElementById('st').textContent=d.result.online?'online ✅':'offline'})
-.catch(()=>document.getElementById('st').textContent='offline');
+fetch('/api/status').then(r=>r.json()).then(d=>{document.getElementById('st').textContent=d.result.online?'● online':'○ offline'})
+.catch(()=>document.getElementById('st').textContent='○ offline');
 function tes(){fetch('/api/status').then(r=>r.json()).then(d=>document.getElementById('out').textContent=JSON.stringify(d,null,2))}
 </script></body></html>

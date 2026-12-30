@@ -9,6 +9,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { renderCard } = require('./og');
 
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3017;
@@ -413,8 +414,25 @@ function pageWithMeta(meta) {
 }
 function sendPage(req, res, meta, code = 200) {
   const body = pageWithMeta(meta);
-  res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-  res.end(req.method === 'HEAD' ? undefined : body);
+  const headers = {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-cache',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'SAMEORIGIN',
+    vary: 'accept-encoding',
+  };
+  if (req.method === 'HEAD') { res.writeHead(code, headers); return res.end(); }
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    const gz = zlib.gzipSync(body);
+    headers['content-encoding'] = 'gzip';
+    headers['content-length'] = gz.length;
+    res.writeHead(code, headers);
+    return res.end(gz);
+  }
+  headers['content-length'] = Buffer.byteLength(body);
+  res.writeHead(code, headers);
+  res.end(body);
 }
 function sendOg(req, res, key, card) {
   let png = ogCache.get(key);

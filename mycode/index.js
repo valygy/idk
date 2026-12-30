@@ -200,7 +200,7 @@ const docs = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 // --- Snippet store: 1 file JSON per snippet di data/snippets ---
 const SNIP_DIR = process.env.DATA_DIR ? path.join(process.env.DATA_DIR, 'snippets') : path.join(__dirname, 'data', 'snippets');
 fs.mkdirSync(SNIP_DIR, { recursive: true });
-const EXT_LANG = { js: 'javascript', mjs: 'javascript', cjs: 'javascript', ts: 'typescript', py: 'python', html: 'html', css: 'css', json: 'json', sh: 'bash', php: 'php', java: 'java', go: 'go', rs: 'rust', sql: 'sql', md: 'markdown', txt: 'text', valen: 'javascript', val: 'text' };
+const EXT_LANG = { js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', html: 'html', htm: 'html', xml: 'html', vue: 'html', css: 'css', scss: 'css', json: 'json', sh: 'bash', bash: 'bash', zsh: 'bash', env: 'bash', php: 'php', java: 'java', go: 'go', rs: 'rust', sql: 'sql', md: 'markdown', markdown: 'markdown', yml: 'yaml', yaml: 'yaml', toml: 'yaml', ini: 'yaml', c: 'c', h: 'c', cpp: 'cpp', cc: 'cpp', cxx: 'cpp', hpp: 'cpp', cs: 'csharp', rb: 'ruby', lua: 'lua', kt: 'kotlin', kts: 'kotlin', swift: 'swift', r: 'r', pl: 'perl', txt: 'text', valen: 'javascript', val: 'text' };
 const snipHits = new Map();
 function snipRateLimited(ip) {
   const now = Date.now();
@@ -243,7 +243,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' });
       return res.end();
     }
-    if (u.pathname === '/' || u.pathname === '/docs' || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
+    if (u.pathname === '/' || u.pathname === '/docs' || u.pathname === '/new' || u.pathname === '/snippets' || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(docs);
     }
@@ -273,8 +273,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/snippets' && req.method === 'GET') {
       const list = fs.readdirSync(SNIP_DIR).filter(f => f.endsWith('.json'))
         .map(f => { try { const s = JSON.parse(fs.readFileSync(path.join(SNIP_DIR, f), 'utf8')); return s.expires && Date.now() > s.expires ? null : s; } catch { return null; } })
-        .filter(Boolean).sort((a, b) => b.created - a.created).slice(0, 20)
-        .map(({ id, title, filename, language, created }) => ({ id, title, filename, language, created }));
+        .filter(Boolean).sort((a, b) => b.created - a.created).slice(0, 100)
+        .map(s => ({ id: s.id, title: s.title, filename: s.filename, language: s.language, created: s.created, expires: s.expires || null, bytes: Buffer.byteLength(s.content || ''), lines: (s.content || '').split('\n').length }));
       return ok(res, list);
     }
     const snipMatch = u.pathname.match(/^\/api\/snippet\/([A-Za-z0-9_-]+)$/);

@@ -1,155 +1,439 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MyCode — Snippet</title>
-<meta name="description" content="Tempel code atau file, simpan, dapat link pendek.">
+<title>MyCode — Tempel code, dapat link</title>
+<meta name="description" content="MyCode: tempel code atau upload file, simpan jadi snippet, bagikan link pendek dengan syntax highlight.">
 <link rel="canonical" href="https://valenygy.cv/">
 <style>
-:root{--bg:#0f172a;--card:#1b2336;--muted:#272f42;--border:#475569;--fg:#f8fafc;--dim:#a8b6c8;--accent:#22c55e;--danger:#f87171;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#020617;--card:#0e1223;--muted:#1a1e2f;--border:#334155;--fg:#f8fafc;--dim:#a8b6c8;--accent:#22c55e;--accent-fg:#052e16;--danger:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans)}
-.wrap{max-width:820px;margin:0 auto;padding:0 14px 90px}
-header{display:flex;align-items:center;gap:10px;padding:18px 0 14px;border-bottom:1px solid var(--border)}
-h1{font:700 24px var(--mono);margin:0;letter-spacing:-.5px}
-h1 i{font-style:normal;color:var(--accent)}
-h1 a{color:inherit;text-decoration:none}
-.tag{color:var(--dim);font-size:13px}
-.new{margin-left:auto}
-button,a.btn{font:600 14px var(--sans);cursor:pointer;border-radius:6px;min-height:44px;padding:10px 14px;border:1px solid var(--border);background:var(--muted);color:var(--fg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 80px}
+header{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--border)}
+.logo{font:700 22px var(--mono);letter-spacing:-.5px;text-decoration:none}
+.logo i{font-style:normal;color:var(--accent)}
+nav{display:flex;gap:4px;margin-left:auto;align-items:center}
+nav a{text-decoration:none;color:var(--dim);font-size:14px;font-weight:600;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:6px}
+nav a:hover,nav a.on{color:var(--fg);background:var(--muted)}
+button,a.btn{font:600 14px var(--sans);cursor:pointer;border-radius:6px;min-height:44px;padding:10px 16px;border:1px solid var(--border);background:var(--muted);color:var(--fg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .18s,border-color .18s}
+button:hover,a.btn:hover{border-color:var(--dim)}
 button:active,a.btn:active{background:var(--border)}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.primary{background:var(--accent);border-color:var(--accent);color:#052e16;width:100%;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-label{font:600 12px var(--mono);letter-spacing:.8px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:5px}
-input,select{width:100%;min-height:44px;padding:9px 11px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--fg);font:15px var(--sans)}
-textarea{width:100%;min-height:46vh;padding:12px;background:#0b1120;border:1px solid var(--border);border-radius:8px;color:#e2e8f0;font:13.5px/1.6 var(--mono);resize:vertical;tab-size:2}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.primary:hover{background:#4ade80;border-color:#4ade80}
+.big{font-size:16px;padding:13px 22px}
+.hidden{display:none!important}
+/* landing */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:52px 0 40px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font-size:42px;line-height:1.12;letter-spacing:-1px;margin:0 0 16px}
+.lede{color:var(--dim);font-size:17px;margin:0 0 26px;max-width:44ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin-top:34px;padding-top:20px;border-top:1px solid var(--border)}
+.stats b{display:block;font:700 20px var(--mono)}
+.stats span{color:var(--dim);font-size:12.5px}
+.window{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0b1120}
+.window-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--card);font:13px var(--mono);color:var(--dim)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--border);flex:none}
+.dot.g{background:var(--accent)}
+section{margin-top:48px}
+h2.sec{font:600 13px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin:0 0 16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{border:1px solid var(--border);border-radius:10px;padding:18px;background:var(--card)}
+.step b{font:700 13px var(--mono);color:var(--accent);display:block;margin-bottom:8px}
+.step h3{margin:0 0 6px;font-size:16px}
+.step p{margin:0;color:var(--dim);font-size:14px}
+.langs{font:13px/2.1 var(--mono);color:var(--dim);word-spacing:6px}
+.langs b{color:var(--fg);font-weight:600}
+/* forms + lists */
+.pagehead{padding:34px 0 6px}
+.pagehead h1{font-size:32px;margin-bottom:8px}
+.pagehead p{color:var(--dim);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 14px}
+label{font:600 12px var(--mono);letter-spacing:.8px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:6px}
+input,select{width:100%;min-height:44px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--fg);font:15px var(--sans)}
+textarea{width:100%;min-height:44vh;padding:14px;background:#0b1120;border:1px solid var(--border);border-radius:8px;color:#e2e8f0;font:13.5px/1.65 var(--mono);resize:vertical;tab-size:2}
 textarea.drag{border-color:var(--accent)}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{min-height:40px;padding:8px 16px;color:var(--dim)}
+.tabs button.on{color:var(--fg);background:var(--card);border-color:var(--dim)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .bar .sp{flex:1}
 .count{color:var(--dim);font:13px var(--mono)}
-.msg{margin:10px 0;padding:11px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);display:none;word-break:break-all}
+.msg{margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:6px;background:var(--card);display:none;word-break:break-all}
 .msg.err{display:block;border-color:var(--danger);color:#fecaca}
 .msg.ok{display:block;border-color:var(--accent)}
 .msg a{color:var(--accent);font-family:var(--mono)}
-h2{font:600 13px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin:26px 0 8px}
-ul{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--card)}
-li+li{border-top:1px solid var(--border)}
-li a{display:flex;gap:10px;padding:12px 14px;color:var(--fg);text-decoration:none;min-height:44px;align-items:center}
-li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li .m{color:var(--dim);font:12px var(--mono);flex:none}
-.meta{color:var(--dim);font:13px var(--mono);margin:6px 0 0;word-break:break-all}
-pre{margin:12px 0 0;padding:14px;overflow:auto;background:#0b1120;border:1px solid var(--border);border-radius:8px;font:13.5px/1.6 var(--mono);color:#e2e8f0;white-space:pre}
-footer{color:var(--dim);font-size:13px;margin-top:30px;padding-top:14px;border-top:1px solid var(--border)}
+ul.list{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)}
+ul.list li+li{border-top:1px solid var(--border)}
+ul.list li a{display:flex;gap:12px;padding:14px 16px;text-decoration:none;min-height:44px;align-items:center;transition:background .15s}
+ul.list li a:hover{background:var(--muted)}
+ul.list .t{flex:1;min-width:0}
+ul.list .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.list .t span{color:var(--dim);font:12.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.badge{font:600 11.5px var(--mono);color:var(--accent);border:1px solid var(--border);border-radius:99px;padding:3px 9px;flex:none;background:var(--bg)}
+ul.list .m{color:var(--dim);font:12px var(--mono);flex:none;text-align:right}
+.empty{padding:28px 16px;text-align:center;color:var(--dim)}
+.tools{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:20px 0 14px}
+.meta{color:var(--dim);font:13px var(--mono);margin:8px 0 0;word-break:break-all}
+.viewtitle{font-size:26px;letter-spacing:-.5px;margin:30px 0 4px;word-break:break-word}
+/* code + syntax highlight */
+.codewrap{display:flex;overflow:auto;background:#0b1120;border:1px solid var(--border);border-radius:8px;max-height:75vh}
+.gutter{position:sticky;left:0;flex:none;padding:14px 10px 14px 14px;text-align:right;background:#0b1120;border-right:1px solid #1e293b;color:#475569;font:13.5px/1.65 var(--mono);user-select:none;white-space:pre}
+pre.code{margin:0;padding:14px 18px;font:13.5px/1.65 var(--mono);color:#e2e8f0;white-space:pre;flex:1}
+.hero pre.code{max-height:none}
+.tok-k{color:#c084fc}.tok-s{color:#86efac}.tok-n{color:#fbbf24}.tok-c{color:#64748b;font-style:italic}
+.tok-f{color:#60a5fa}.tok-t{color:#2dd4bf}.tok-p{color:#93c5fd}.tok-o{color:#94a3b8}
+.tok-tag{color:#f87171}.tok-attr{color:#fbbf24}.tok-b{color:#f472b6}.tok-h{color:#22c55e;font-weight:700}
+footer{color:var(--dim);font-size:13px;margin-top:56px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap}
 footer a{color:var(--dim)}
-.hidden{display:none!important}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.tag{display:none}textarea{min-height:42vh}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){
+.hero{grid-template-columns:1fr;padding:36px 0 28px;gap:28px}
+h1{font-size:34px}.steps{grid-template-columns:1fr}
+.grid{grid-template-columns:1fr}.tools{grid-template-columns:1fr}
+nav a{padding:10px 7px}ul.list .m{display:none}
+textarea{min-height:40vh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style></head><body><div class="wrap">
-<header><h1><a href="/">mycode<i>.</i></a></h1><span class="tag">snippet code &amp; file</span>
-<a class="btn new" href="/">+ Baru</a></header>
+<header><a class="logo" href="/">mycode<i>.</i></a>
+<nav aria-label="Utama">
+<a href="/snippets" id="nav-list">Snippet</a>
+<a href="/api">API</a>
+<a class="btn primary" href="/new" style="min-height:44px">+ Buat snippet</a>
+</nav></header>
 
-<main id="create">
+<main id="home">
+<div class="hero">
+<div>
+<p class="eyebrow">Snippet code &amp; file</p>
+<h1>Tempel code.<br>Dapat link.<br>Bagikan.</h1>
+<p class="lede">Simpan potongan code atau file teks jadi halaman sendiri di <b>valenygy.cv</b>, lengkap dengan syntax highlight sesuai ekstensinya. Tanpa akun, tanpa ribet.</p>
+<div class="cta">
+<a class="btn primary big" href="/new">Buat snippet</a>
+<a class="btn big" href="/snippets">Lihat snippet</a>
+</div>
+<div class="stats">
+<div><b id="st-total">–</b><span>snippet tersimpan</span></div>
+<div><b>512 KB</b><span>maks per snippet</span></div>
+<div><b>20+</b><span>bahasa di-highlight</span></div>
+</div>
+</div>
+<div class="window" aria-hidden="true">
+<div class="window-bar"><span class="dot g"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px">halo.js</span></div>
+<pre class="code" id="sample"></pre>
+</div>
+</div>
+
+<section>
+<h2 class="sec">Cara pakai</h2>
+<div class="steps">
+<div class="step"><b>01</b><h3>Tempel atau upload</h3><p>Paste code langsung, atau upload file teks/code dari HP. Nama file menentukan bahasa highlight-nya.</p></div>
+<div class="step"><b>02</b><h3>Simpan</h3><p>Kasih judul kalau mau, pilih kadaluarsa: selamanya, 1, 7, atau 30 hari.</p></div>
+<div class="step"><b>03</b><h3>Bagikan link</h3><p>Dapat link pendek valenygy.cv/s/… yang bisa dibuka siapa saja, plus Raw dan Download.</p></div>
+</div>
+</section>
+
+<section>
+<h2 class="sec">Bahasa yang di-highlight</h2>
+<p class="langs"><b>JavaScript</b> TypeScript <b>Python</b> HTML CSS <b>JSON</b> Bash PHP <b>Java</b> Go Rust <b>SQL</b> Markdown YAML <b>C/C++</b> C# Ruby <b>Lua</b> Kotlin Swift <b>Valen</b> dan lainnya</p>
+</section>
+
+<section>
+<h2 class="sec">Snippet terbaru</h2>
+<ul class="list" id="home-recent"><li class="empty">Memuat…</li></ul>
+<p style="margin-top:14px"><a class="btn" href="/snippets">Lihat semua snippet</a></p>
+</section>
+</main>
+
+<main id="create" class="hidden">
+<div class="pagehead"><h1>Buat snippet</h1><p>Tempel code atau upload file, lalu simpan.</p></div>
 <div class="grid">
 <div><label for="title">Judul</label><input id="title" placeholder="Tanpa judul" maxlength="120"></div>
 <div><label for="filename">Nama file</label><input id="filename" placeholder="contoh.js" maxlength="120"></div>
 <div><label for="lang">Bahasa</label><select id="lang">
-<option value="">Otomatis</option><option>javascript</option><option>typescript</option><option>python</option><option>html</option><option>css</option><option>json</option><option>bash</option><option>php</option><option>java</option><option>go</option><option>rust</option><option>sql</option><option>markdown</option><option>text</option>
+<option value="">Otomatis dari ekstensi</option>
+<option>javascript</option><option>typescript</option><option>python</option><option>html</option><option>css</option><option>json</option><option>bash</option><option>php</option><option>java</option><option>go</option><option>rust</option><option>sql</option><option>markdown</option><option>yaml</option><option>c</option><option>cpp</option><option>csharp</option><option>ruby</option><option>lua</option><option>kotlin</option><option>swift</option><option>text</option>
 </select></div>
 <div><label for="exp">Kadaluarsa</label><select id="exp">
 <option value="0">Selamanya</option><option value="1">1 hari</option><option value="7">7 hari</option><option value="30">30 hari</option>
 </select></div>
 </div>
-<label for="code">Code / isi file</label>
-<textarea id="code" placeholder="Tempel code di sini, atau seret file ke sini…" spellcheck="false"></textarea>
+<div class="tabs" role="tablist">
+<button type="button" id="tab-write" class="on">Tulis</button>
+<button type="button" id="tab-preview">Pratinjau highlight</button>
+</div>
+<label for="code" class="hidden">Code / isi file</label>
+<textarea id="code" placeholder="Tempel code di sini, atau seret file ke sini…" spellcheck="false" aria-label="Code / isi file"></textarea>
+<div id="preview" class="hidden"></div>
 <div class="bar">
 <button type="button" id="pick">Upload file</button>
 <input type="file" id="file" class="hidden">
 <span class="count" id="count">0 karakter</span><span class="sp"></span>
 </div>
 <div class="msg" id="msg" aria-live="polite"></div>
-<button type="button" class="primary" id="save">Simpan snippet</button>
-<h2>Snippet terbaru</h2>
-<ul id="recent"><li><a><span class="t">Memuat…</span></a></li></ul>
+<button type="button" class="primary big" id="save" style="width:100%">Simpan snippet</button>
+</main>
+
+<main id="list" class="hidden">
+<div class="pagehead"><h1>Semua snippet</h1><p id="list-sub">Snippet yang sudah tersimpan, terbaru di atas.</p></div>
+<div class="tools">
+<input id="q" type="search" placeholder="Cari judul, nama file, atau id…" aria-label="Cari snippet">
+<select id="flang" aria-label="Filter bahasa"><option value="">Semua bahasa</option></select>
+</div>
+<ul class="list" id="all"><li class="empty">Memuat…</li></ul>
 </main>
 
 <main id="view" class="hidden">
-<h2 id="vtitle" style="text-transform:none;letter-spacing:0;font:700 20px var(--sans);color:var(--fg);margin-top:18px"></h2>
+<h1 class="viewtitle" id="vtitle">Memuat…</h1>
 <p class="meta" id="vmeta"></p>
 <div class="bar">
 <button type="button" id="vcopy">Salin code</button>
 <a class="btn" id="vraw" target="_blank" rel="noopener">Raw</a>
 <a class="btn" id="vdl">Download</a>
 <button type="button" id="vlink">Salin link</button>
+<span class="sp"></span>
+<a class="btn primary" href="/new">+ Snippet baru</a>
 </div>
 <div class="msg" id="vmsg" aria-live="polite"></div>
-<pre id="vcode"></pre>
+<div id="vcode"></div>
 </main>
 
-<footer>MyCode · Creator VaLen · <a href="/api">API</a> · maks 512 KB per snippet</footer>
+<footer><span>MyCode · Creator VaLen</span><a href="/snippets">Snippet</a><a href="/new">Buat snippet</a><a href="/api">API</a><span>maks 512 KB per snippet</span></footer>
 </div><script>
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function copyText(t,btn){var o=btn.textContent;navigator.clipboard.writeText(t).then(function(){btn.textContent='Tersalin';setTimeout(function(){btn.textContent=o},1200)}).catch(function(){btn.textContent='Gagal salin';setTimeout(function(){btn.textContent=o},1200)})}
-var m=location.pathname.match(/^\/s\/([A-Za-z0-9_-]+)$/);
-if(m){showView(m[1])}else{showCreate()}
+function ago(ts){var d=Date.now()-ts;if(d<6e4)return'baru saja';if(d<36e5)return Math.floor(d/6e4)+' mnt lalu';if(d<864e5)return Math.floor(d/36e5)+' jam lalu';if(d<2592e6)return Math.floor(d/864e5)+' hari lalu';return new Date(ts).toLocaleDateString('id-ID')}
+function fmtSize(b){if(b==null)return'';if(b<1024)return b+' B';return (b/1024).toFixed(b<10240?1:0)+' KB'}
+
+/* ---------- syntax highlight ringan, tanpa library ---------- */
+var EXT={js:'javascript',mjs:'javascript',cjs:'javascript',jsx:'javascript',valen:'javascript',ts:'typescript',tsx:'typescript',py:'python',html:'html',htm:'html',xml:'html',vue:'html',css:'css',scss:'css',json:'json',sh:'bash',bash:'bash',zsh:'bash',php:'php',java:'java',go:'go',rs:'rust',sql:'sql',md:'markdown',markdown:'markdown',yml:'yaml',yaml:'yaml',toml:'yaml',ini:'yaml',env:'bash',c:'c',h:'c',cpp:'cpp',cc:'cpp',cxx:'cpp',hpp:'cpp',cs:'csharp',rb:'ruby',lua:'lua',kt:'kotlin',kts:'kotlin',swift:'swift',r:'r',pl:'perl',txt:'text',val:'text'};
+function langOf(filename,language){
+  var l=String(language||'').toLowerCase();
+  if(l&&l!=='text')return EXT[l]||l;
+  var ext=String(filename||'').split('.').pop().toLowerCase();
+  return EXT[ext]||l||'text';
+}
+var KW={
+javascript:'const let var function return if else for while do switch case break continue new delete typeof instanceof in of class extends super this import from export default async await try catch finally throw yield static get set null undefined true false void',
+typescript:'const let var function return if else for while do switch case break continue new delete typeof instanceof in of class extends super this import from export default async await try catch finally throw interface type enum implements readonly public private protected abstract as keyof null undefined true false void any string number boolean',
+python:'def class return if elif else for while import from as pass break continue lambda with try except finally raise yield global nonlocal assert del in is not and or None True False async await print',
+bash:'if then else elif fi for while do done case esac function return echo exit local export source set shift in',
+php:'function return if else elseif foreach while for echo class public private protected static new try catch throw namespace use as null true false fn match',
+java:'public private protected class interface enum extends implements static final void int long double float boolean char byte short new return if else for while do switch case break continue try catch finally throw throws import package this super null true false abstract synchronized volatile transient instanceof var record',
+go:'func var const type struct interface map chan go defer return if else for range switch case break continue select package import nil true false fallthrough goto',
+rust:'fn let mut const static struct enum impl trait for in if else match return loop while break continue pub use mod crate self super ref move async await dyn box where unsafe true false None Some Ok Err',
+sql:'SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE DROP ALTER JOIN LEFT RIGHT INNER OUTER ON GROUP BY ORDER LIMIT OFFSET AS AND OR NOT NULL PRIMARY KEY INDEX VIEW UNION ALL DISTINCT HAVING COUNT',
+c:'int char void float double long short unsigned signed struct union enum typedef static const volatile extern return if else for while do switch case break continue sizeof NULL',
+cpp:'int char void float double long short unsigned signed struct class union enum typedef static const volatile extern return if else for while do switch case break continue sizeof namespace template typename virtual public private protected friend inline constexpr nullptr true false new delete this auto using',
+csharp:'using namespace class interface struct enum public private protected internal static void int string bool var new return if else for while foreach switch case break continue try catch finally throw async await null true false this base readonly override virtual abstract sealed',
+ruby:'def end class module return if elsif else unless while until for in do begin rescue ensure raise yield self nil true false require puts lambda proc attr_accessor',
+lua:'local function end return if then else elseif while do for in repeat until break nil true false and or not pairs ipairs print require',
+kotlin:'fun val var class object interface return if else when for while do break continue try catch finally throw import package null true false this super is as in data sealed suspend override private public protected internal lateinit companion init',
+swift:'func let var class struct enum protocol extension return if else for while do switch case break continue guard defer import nil true false self super throws throw try catch async await public private internal fileprivate static override final weak lazy',
+r:'function return if else for while repeat break next in TRUE FALSE NULL NA library print',
+perl:'sub my our local return if elsif else unless while for foreach use package print say undef'
+};
+var BUILTIN='console Math JSON Object Array String Number Boolean Promise Error Date RegExp Map Set Symbol parseInt parseFloat isNaN require module process Buffer fetch setTimeout setInterval len range str int float list dict set tuple print input open type isinstance self cls fmt os sys math io strings errors context';
+function span(cls,txt){return '<span class="tok-'+cls+'">'+esc(txt)+'</span>'}
+function highlight(code,lang){
+  if(lang==='text'||!lang)return esc(code);
+  if(code.length>200000)return esc(code);
+  var kw={};(KW[lang]||KW.javascript||'').split(' ').forEach(function(w){kw[w]=1});
+  var bi={};BUILTIN.split(' ').forEach(function(w){bi[w]=1});
+  var hashComment={python:1,bash:1,ruby:1,yaml:1,r:1,perl:1};
+  var dashComment={sql:1,lua:1};
+  var out='',i=0,n=code.length;
+  function match(re){re.lastIndex=i;var m=re.exec(code);return m&&m.index===i?m[0]:null}
+  var RE={
+    ws:/[ \t]+/y, nl:/\n/y,
+    block:/\/\*[\s\S]*?(?:\*\/|$)/y, line:/\/\/[^\n]*/y, hash:/#[^\n]*/y, dash:/--[^\n]*/y,
+    htmlComment:/<!--[\s\S]*?(?:-->|$)/y,
+    str3:/"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)/y,
+    str:/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/y,
+    num:/\b(?:0[xX][0-9a-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/y,
+    word:/[A-Za-z_$][\w$]*/y, prop:/\.[A-Za-z_$][\w$]*/y,
+    deco:/@[A-Za-z_][\w.]*/y, variable:/\$[A-Za-z_]\w*/y,
+    tag:/<\/?[A-Za-z][\w-]*/y, attr:/[A-Za-z-]+(?=\s*=)/y,
+    cssProp:/[a-z-]+(?=\s*:)/y, hex:/#[0-9a-fA-F]{3,8}\b/y, unit:/\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%|s|ms|deg|fr)\b/y,
+    jsonKey:/"(?:\\.|[^"\\])*"(?=\s*:)/y,
+    mdHead:/^#{1,6} [^\n]*/my, mdCode:/`[^`\n]+`/y, mdLink:/\[[^\]]*\]\([^)]*\)/y, mdBold:/\*\*[^*]+\*\*/y,
+    punct:/[{}()[\];,.:<>=!+\-*\/%&|^~?]+/y
+  };
+  while(i<n){
+    var t;
+    if((t=match(RE.ws))||(t=match(RE.nl))){out+=esc(t);i+=t.length;continue}
+    if(lang==='html'&&(t=match(RE.htmlComment))){out+=span('c',t);i+=t.length;continue}
+    if(lang==='markdown'){
+      if((t=match(RE.mdHead))){out+=span('h',t);i+=t.length;continue}
+      if((t=match(RE.mdCode))||(t=match(RE.mdLink))){out+=span('s',t);i+=t.length;continue}
+      if((t=match(RE.mdBold))){out+=span('b',t);i+=t.length;continue}
+    }
+    if((t=match(RE.block))){out+=span('c',t);i+=t.length;continue}
+    if(lang!=='css'&&lang!=='html'&&(t=match(RE.line))){out+=span('c',t);i+=t.length;continue}
+    if(hashComment[lang]&&code[i]==='#'&&(t=match(RE.hash))){out+=span('c',t);i+=t.length;continue}
+    if(dashComment[lang]&&(t=match(RE.dash))){out+=span('c',t);i+=t.length;continue}
+    if(lang==='json'&&(t=match(RE.jsonKey))){out+=span('p',t);i+=t.length;continue}
+    if((t=match(RE.str3))||(t=match(RE.str))){out+=span('s',t);i+=t.length;continue}
+    if(lang==='html'&&(t=match(RE.tag))){out+=span('tag',t);i+=t.length;continue}
+    if(lang==='html'&&(t=match(RE.attr))){out+=span('attr',t);i+=t.length;continue}
+    if(lang==='css'&&(t=match(RE.deco))){out+=span('k',t);i+=t.length;continue}
+    if(lang==='css'&&(t=match(RE.cssProp))){out+=span('p',t);i+=t.length;continue}
+    if(lang==='css'&&((t=match(RE.hex))||(t=match(RE.unit)))){out+=span('n',t);i+=t.length;continue}
+    if((t=match(RE.num))){out+=span('n',t);i+=t.length;continue}
+    if((t=match(RE.deco))&&(lang==='python'||lang==='java'||lang==='typescript'||lang==='csharp'||lang==='kotlin')){out+=span('b',t);i+=t.length;continue}
+    if((t=match(RE.variable))&&(lang==='php'||lang==='bash'||lang==='perl')){out+=span('p',t);i+=t.length;continue}
+    if((t=match(RE.prop))){out+=span('o','.')+span('p',t.slice(1));i+=t.length;continue}
+    if((t=match(RE.word))){
+      var after=code.slice(i+t.length).match(/^\s*\(/);
+      if(kw[t]||(lang==='sql'&&kw[t.toUpperCase()]))out+=span('k',t);
+      else if(bi[t])out+=span('b',t);
+      else if(/^[A-Z]/.test(t))out+=span('t',t);
+      else if(after)out+=span('f',t);
+      else out+=esc(t);
+      i+=t.length;continue;
+    }
+    if((t=match(RE.punct))){out+=span('o',t);i+=t.length;continue}
+    out+=esc(code[i]);i++;
+  }
+  return out;
+}
+function codeBlock(code,lang){
+  var lines=code.split('\n').length;
+  var gutter='';
+  if(lines<=5000){for(var k=1;k<=lines;k++)gutter+=k+'\n';gutter=gutter.slice(0,-1)}
+  return '<div class="codewrap">'+(gutter?'<div class="gutter" aria-hidden="true">'+gutter+'</div>':'')+
+    '<pre class="code">'+highlight(code,lang)+'</pre></div>';
+}
+function snipItem(s){
+  return '<li><a href="/s/'+esc(s.id)+'"><span class="t"><b>'+esc(s.title||s.filename||'Tanpa judul')+'</b>'+
+  '<span>'+esc(s.filename||s.id)+(s.lines?' · '+s.lines+' baris':'')+(s.bytes?' · '+fmtSize(s.bytes):'')+'</span></span>'+
+  '<span class="badge">'+esc(langOf(s.filename,s.language))+'</span>'+
+  '<span class="m">'+ago(s.created)+'<br>'+esc(s.id)+'</span></a></li>';
+}
+function fetchSnippets(){
+  return fetch('/api/snippets').then(function(r){return r.json()}).then(function(d){return d.result||[]});
+}
+
+/* ---------- routing ---------- */
+var path=location.pathname;
+var viewMatch=path.match(/^\/s\/([A-Za-z0-9_-]+)$/);
+if(viewMatch)showView(viewMatch[1]);
+else if(path==='/new')showCreate();
+else if(path==='/snippets')showList();
+else showHome();
+
+function showHome(){
+  $('sample').innerHTML=highlight(
+"// halo.js — snippet pertama\n"+
+"const sapa = (nama) => {\n"+
+"  return `Halo, ${nama}!`;\n"+
+"};\n\n"+
+"const teman = ['VaLen', 'Dax'];\n"+
+"for (const nama of teman) {\n"+
+"  console.log(sapa(nama));\n"+
+"}",'javascript');
+  fetchSnippets().then(function(list){
+    $('st-total').textContent=list.length+(list.length>=100?'+':'');
+    $('home-recent').innerHTML=list.length?list.slice(0,5).map(snipItem).join('')
+      :'<li class="empty">Belum ada snippet. <a href="/new" style="color:var(--accent)">Buat yang pertama</a></li>';
+  }).catch(function(){$('home-recent').innerHTML='<li class="empty">Gagal memuat snippet.</li>'});
+}
 
 function showCreate(){
-var code=$('code'),msg=$('msg');
-function upd(){$('count').textContent=code.value.length.toLocaleString('id-ID')+' karakter'}
-code.addEventListener('input',upd);upd();
-$('pick').onclick=function(){$('file').click()};
-$('file').onchange=function(){if(this.files[0])readFile(this.files[0])};
-['dragover','dragenter'].forEach(function(e){code.addEventListener(e,function(ev){ev.preventDefault();code.classList.add('drag')})});
-['dragleave','drop'].forEach(function(e){code.addEventListener(e,function(ev){ev.preventDefault();code.classList.remove('drag')})});
-code.addEventListener('drop',function(ev){var f=ev.dataTransfer.files[0];if(f)readFile(f)});
-function readFile(f){
-if(f.size>512*1024){showMsg('File kegedean, maks 512 KB.','err');return}
-f.text().then(function(t){
-if(t.indexOf('\0')>-1){showMsg('File itu binary, cuma file teks/code yang bisa.','err');return}
-code.value=t;$('filename').value=f.name;
-if(!$('title').value)$('title').value=f.name;
-upd();showMsg('File '+esc(f.name)+' dimuat, tinggal simpan.','ok');
-}).catch(function(){showMsg('Gagal baca file.','err')})}
-function showMsg(html,cls){msg.className='msg '+cls;msg.innerHTML=html}
-$('save').onclick=function(){
-var btn=this;
-if(!code.value.trim()){showMsg('Code-nya masih kosong, Kakak.','err');code.focus();return}
-btn.disabled=true;btn.textContent='Menyimpan…';
-fetch('/api/snippet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
-title:$('title').value,filename:$('filename').value,language:$('lang').value,
-expires_days:Number($('exp').value),content:code.value})})
-.then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
-.then(function(x){
-btn.disabled=false;btn.textContent='Simpan snippet';
-if(!x.ok||!x.d.status){showMsg(esc(x.d.message||'Gagal simpan.'),'err');return}
-var url=x.d.result.url;
-showMsg('Tersimpan: <a href="'+esc(url)+'">'+esc(url)+'</a> <button type="button" id="cl">Salin link</button>','ok');
-$('cl').onclick=function(){copyText(url,this)};
-loadRecent();
-}).catch(function(e){btn.disabled=false;btn.textContent='Simpan snippet';showMsg('Gagal: '+esc(e.message),'err')})};
-loadRecent();
-function loadRecent(){
-fetch('/api/snippets').then(function(r){return r.json()}).then(function(d){
-var list=(d.result||[]);
-$('recent').innerHTML=list.length?list.map(function(s){
-return '<li><a href="/s/'+esc(s.id)+'"><span class="t">'+esc(s.title||s.filename||'Tanpa judul')+'</span><span class="m">'+esc(s.language||'text')+' · '+esc(s.id)+'</span></a></li>'
-}).join(''):'<li><a><span class="t">Belum ada snippet.</span></a></li>';
-}).catch(function(){$('recent').innerHTML='<li><a><span class="t">Gagal memuat.</span></a></li>'})}
+  $('home').classList.add('hidden');$('create').classList.remove('hidden');
+  document.title='Buat snippet — MyCode';
+  var code=$('code'),msg=$('msg');
+  function upd(){$('count').textContent=code.value.length.toLocaleString('id-ID')+' karakter'}
+  code.addEventListener('input',upd);upd();
+  function curLang(){return langOf($('filename').value,$('lang').value)}
+  $('tab-write').onclick=function(){setTab(false)};
+  $('tab-preview').onclick=function(){setTab(true)};
+  function setTab(preview){
+    $('tab-write').classList.toggle('on',!preview);
+    $('tab-preview').classList.toggle('on',preview);
+    code.classList.toggle('hidden',preview);
+    $('preview').classList.toggle('hidden',!preview);
+    if(preview)$('preview').innerHTML=code.value.trim()
+      ?codeBlock(code.value,curLang())
+      :'<div class="empty" style="border:1px solid var(--border);border-radius:8px">Belum ada code buat dipratinjau.</div>';
+  }
+  $('pick').onclick=function(){$('file').click()};
+  $('file').onchange=function(){if(this.files[0])readFile(this.files[0])};
+  ['dragover','dragenter'].forEach(function(e){code.addEventListener(e,function(ev){ev.preventDefault();code.classList.add('drag')})});
+  ['dragleave','drop'].forEach(function(e){code.addEventListener(e,function(ev){ev.preventDefault();code.classList.remove('drag')})});
+  code.addEventListener('drop',function(ev){var f=ev.dataTransfer.files[0];if(f)readFile(f)});
+  function readFile(f){
+    if(f.size>512*1024){showMsg('File kegedean, maks 512 KB.','err');return}
+    f.text().then(function(t){
+      if(t.indexOf('\0')>-1){showMsg('File itu binary, cuma file teks/code yang bisa.','err');return}
+      code.value=t;$('filename').value=f.name;
+      if(!$('title').value)$('title').value=f.name;
+      upd();showMsg('File '+esc(f.name)+' dimuat ('+esc(langOf(f.name,''))+'), tinggal simpan.','ok');
+    }).catch(function(){showMsg('Gagal baca file.','err')});
+  }
+  function showMsg(html,cls){msg.className='msg '+cls;msg.innerHTML=html}
+  $('save').onclick=function(){
+    var btn=this;
+    if(!code.value.trim()){showMsg('Code-nya masih kosong, Kakak.','err');setTab(false);code.focus();return}
+    btn.disabled=true;btn.textContent='Menyimpan…';
+    fetch('/api/snippet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      title:$('title').value,filename:$('filename').value,language:$('lang').value,
+      expires_days:Number($('exp').value),content:code.value})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+    .then(function(x){
+      btn.disabled=false;btn.textContent='Simpan snippet';
+      if(!x.ok||!x.d.status){showMsg(esc(x.d.message||'Gagal simpan.'),'err');return}
+      location.href='/s/'+x.d.result.id;
+    }).catch(function(e){btn.disabled=false;btn.textContent='Simpan snippet';showMsg('Gagal: '+esc(e.message),'err')});
+  };
+}
+
+function showList(){
+  $('home').classList.add('hidden');$('list').classList.remove('hidden');
+  $('nav-list').classList.add('on');
+  document.title='Semua snippet — MyCode';
+  var all=[];
+  fetchSnippets().then(function(list){
+    all=list;
+    $('list-sub').textContent=list.length+' snippet tersimpan, terbaru di atas.';
+    var langs={};list.forEach(function(s){langs[langOf(s.filename,s.language)]=1});
+    Object.keys(langs).sort().forEach(function(l){
+      var o=document.createElement('option');o.value=l;o.textContent=l;$('flang').appendChild(o);
+    });
+    render();
+  }).catch(function(){$('all').innerHTML='<li class="empty">Gagal memuat snippet.</li>'});
+  $('q').addEventListener('input',render);
+  $('flang').addEventListener('change',render);
+  function render(){
+    var q=$('q').value.toLowerCase(),fl=$('flang').value;
+    var rows=all.filter(function(s){
+      if(fl&&langOf(s.filename,s.language)!==fl)return false;
+      if(!q)return true;
+      return ((s.title||'')+' '+(s.filename||'')+' '+s.id+' '+langOf(s.filename,s.language)).toLowerCase().indexOf(q)>-1;
+    });
+    $('all').innerHTML=rows.length?rows.map(snipItem).join('')
+      :'<li class="empty">'+(all.length?'Tidak ada snippet yang cocok.':'Belum ada snippet.')+' <a href="/new" style="color:var(--accent)">Buat snippet</a></li>';
+  }
 }
 
 function showView(id){
-$('create').classList.add('hidden');$('view').classList.remove('hidden');
-fetch('/api/snippet/'+encodeURIComponent(id)).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
-.then(function(x){
-if(!x.ok||!x.d.status){$('vtitle').textContent='Snippet tidak ditemukan';$('vmeta').textContent=x.d.message||'';return}
-var s=x.d.result;
-document.title=(s.title||'Snippet')+' — MyCode';
-$('vtitle').textContent=s.title||s.filename||'Tanpa judul';
-$('vmeta').textContent=[s.filename,s.language,s.id,new Date(s.created).toLocaleString('id-ID')].filter(Boolean).join(' · ');
-$('vcode').textContent=s.content;
-$('vraw').href='/raw/'+s.id;$('vdl').href='/dl/'+s.id;
-$('vcopy').onclick=function(){copyText(s.content,this)};
-$('vlink').onclick=function(){copyText(location.href,this)};
-}).catch(function(e){$('vtitle').textContent='Gagal memuat';$('vmeta').textContent=e.message});
+  $('home').classList.add('hidden');$('view').classList.remove('hidden');
+  fetch('/api/snippet/'+encodeURIComponent(id)).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+  .then(function(x){
+    if(!x.ok||!x.d.status){$('vtitle').textContent='Snippet tidak ditemukan';$('vmeta').textContent=x.d.message||'';return}
+    var s=x.d.result,lang=langOf(s.filename,s.language);
+    document.title=(s.title||s.filename||'Snippet')+' — MyCode';
+    $('vtitle').textContent=s.title||s.filename||'Tanpa judul';
+    $('vmeta').textContent=[s.filename,lang,s.id,new Date(s.created).toLocaleString('id-ID'),
+      s.content.split('\n').length+' baris',fmtSize(new Blob([s.content]).size)].filter(Boolean).join(' · ');
+    $('vcode').innerHTML=codeBlock(s.content,lang);
+    $('vraw').href='/raw/'+s.id;$('vdl').href='/dl/'+s.id;
+    $('vcopy').onclick=function(){copyText(s.content,this)};
+    $('vlink').onclick=function(){copyText(location.href,this)};
+  }).catch(function(e){$('vtitle').textContent='Gagal memuat';$('vmeta').textContent=e.message});
 }
 </script></body></html>

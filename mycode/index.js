@@ -228,6 +228,27 @@ function loadSnippet(id) {
     return s;
   } catch { return null; }
 }
+function allSnippets() {
+  return fs.readdirSync(SNIP_DIR).filter(f => f.endsWith('.json'))
+    .map(f => { try { const x = JSON.parse(fs.readFileSync(path.join(SNIP_DIR, f), 'utf8')); return x.expires && Date.now() > x.expires ? null : x; } catch { return null; } })
+    .filter(Boolean).sort((a, b) => b.created - a.created);
+}
+function snippetMeta(x) {
+  return { id: x.id, title: x.title, filename: x.filename, language: x.language, created: x.created,
+    expires: x.expires || null, owner: x.owner || null, ownerId: x.ownerId || null,
+    visibility: x.visibility || 'public', bytes: Buffer.byteLength(x.content || ''),
+    lines: (x.content || '').split('\n').length };
+}
+const canViewSnippet = (x, me) => x.visibility !== 'private' || (me && (x.ownerId === me.id || isAdmin(me)));
+function adminLog(action, detail) {
+  try {
+    const f = path.join(DATA_ROOT, 'admin-log.json');
+    let log = []; try { log = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {}
+    log.push({ at: Date.now(), action, detail });
+    fs.writeFileSync(f, JSON.stringify(log.slice(-500), null, 2), { mode: 0o600 });
+    try { fs.chmodSync(f, 0o600); } catch {}
+  } catch {}
+}
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     const chunks = []; let size = 0;
@@ -265,7 +286,9 @@ function verifyPassword(pw, stored) {
     return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
   } catch { return false; }
 }
-const publicUser = u => u ? { id: u.id, username: u.username, email: u.email, created: u.created } : null;
+const ADMIN_USERNAME = 'valen';
+const isAdmin = u => !!u && u.username.toLowerCase() === ADMIN_USERNAME;
+const publicUser = u => u ? { id: u.id, username: u.username, email: u.email, created: u.created, isAdmin: isAdmin(u) } : null;
 function findUser(identifier) {
   const key = String(identifier || '').trim().toLowerCase();
   return authDb.users.find(u => u.username.toLowerCase() === key || u.email.toLowerCase() === key) || null;
@@ -461,7 +484,7 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type' });
+      res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type' });
       return res.end();
     }
     if (u.pathname === '/og.png' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -470,7 +493,7 @@ const server = http.createServer(async (req, res) => {
     const ogMatch = u.pathname.match(/^\/og\/([A-Za-z0-9_-]+)\.png$/);
     if (ogMatch && (req.method === 'GET' || req.method === 'HEAD')) {
       const s = loadSnippet(ogMatch[1]);
-      if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId))
+      if (!s || !canViewSnippet(s, currentUser(req)))
         return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
       return sendOg(req, res, s.id, {
         title: s.title || s.filename || 'Tanpa judul',
@@ -478,9 +501,17 @@ const server = http.createServer(async (req, res) => {
         description: snippetDescription(s), content: s.content, id: s.id,
       });
     }
-    if (['/', '/docs', '/new', '/snippets', '/login', '/daftar', '/lupa', '/reset', '/akun'].includes(u.pathname) || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
+    if (['/', '/docs', '/new', '/snippets', '/login', '/daftar', '/lupa', '/reset', '/akun', '/admin'].includes(u.pathname) || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
       const base = 'https://valenygy.cv';
       // Buat snippet wajib login: tamu diarahkan masuk dulu, balik lagi ke /new sesudahnya.
+      if (u.pathname === '/admin') {
+        const me = currentUser(req);
+        if (!me) { res.writeHead(302, { location: '/login?next=' + encodeURIComponent('/admin'), 'cache-control': 'no-store' }); return res.end(); }
+        if (!isAdmin(me)) return sendPage(req, res, {
+          title: 'Admin — MyCode', description: 'Panel admin MyCode.',
+          url: base + '/admin', image: base + '/og.png',
+        }, 403);
+      }
       if (u.pathname === '/new' && !currentUser(req)) {
         res.writeHead(302, { location: '/login?next=' + encodeURIComponent('/new'), 'cache-control': 'no-store' });
         return res.end();
@@ -488,7 +519,7 @@ const server = http.createServer(async (req, res) => {
       if (u.pathname.startsWith('/s/')) {
         const id = u.pathname.slice(3);
         const s = loadSnippet(id);
-        if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId)) return sendPage(req, res, {
+        if (!s || !canViewSnippet(s, currentUser(req))) return sendPage(req, res, {
           title: 'Snippet tidak ditemukan — MyCode',
           description: 'Snippet ini tidak ada atau sudah kadaluarsa. Buat snippet baru di MyCode.',
           url: base + u.pathname, image: base + '/og.png',
@@ -510,6 +541,7 @@ const server = http.createServer(async (req, res) => {
         '/lupa': ['Lupa password — MyCode', 'Minta link reset password MyCode lewat email.', '/lupa'],
         '/reset': ['Password baru — MyCode', 'Bikin password baru buat akun MyCode kamu.', '/reset'],
         '/akun': ['Akun saya — MyCode', 'Snippet milikmu di MyCode.', '/akun'],
+        '/admin': ['Admin — MyCode', 'Panel admin MyCode.', '/admin'],
       };
       const [title, description, urlPath] = pages[u.pathname];
       return sendPage(req, res, { title, description, url: base + urlPath, image: base + '/og.png' });
@@ -602,6 +634,104 @@ const server = http.createServer(async (req, res) => {
       }
       return fail(res, 404, 'Endpoint auth tidak ditemukan.');
     }
+    if (u.pathname.startsWith('/api/admin/')) {
+      const me = currentUser(req);
+      if (!me) return fail(res, 401, 'Masuk dulu ya.');
+      if (!isAdmin(me)) return fail(res, 403, 'Khusus admin.');
+      if (req.method !== 'GET' && !sameOrigin(req)) return fail(res, 403, 'Origin tidak dikenal.');
+      if (u.pathname === '/api/admin/overview' && req.method === 'GET') {
+        const snips = allSnippets();
+        return ok(res, {
+          total_user: authDb.users.length,
+          total_snippet: snips.length,
+          snippet_publik: snips.filter(x => x.visibility !== 'private').length,
+          snippet_privat: snips.filter(x => x.visibility === 'private').length,
+          session_aktif: authDb.sessions.filter(x => x.expires > Date.now()).length,
+          total_bytes: snips.reduce((a, x) => a + Buffer.byteLength(x.content || ''), 0),
+          admin: me.username,
+        });
+      }
+      if (u.pathname === '/api/admin/users' && req.method === 'GET') {
+        const snips = allSnippets();
+        const list = [...authDb.users].sort((a, b) => b.created - a.created).map(u2 => ({
+          id: u2.id, username: u2.username, email: u2.email, created: u2.created,
+          isAdmin: isAdmin(u2),
+          snippet: snips.filter(x => x.ownerId === u2.id).length,
+          session_aktif: authDb.sessions.filter(x => x.userId === u2.id && x.expires > Date.now()).length,
+        }));
+        return ok(res, list);
+      }
+      const adminUserMatch = u.pathname.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]+)$/);
+      if (adminUserMatch && req.method === 'DELETE') {
+        const target = authDb.users.find(u2 => u2.id === adminUserMatch[1]);
+        if (!target) return fail(res, 404, 'User tidak ditemukan.');
+        if (isAdmin(target)) return fail(res, 403, 'Akun admin tidak bisa dihapus.');
+        const milik = allSnippets().filter(x => x.ownerId === target.id);
+        for (const x of milik) { try { fs.unlinkSync(path.join(SNIP_DIR, x.id + '.json')); } catch {} ogCache.delete(x.id); }
+        authDb.users = authDb.users.filter(u2 => u2.id !== target.id);
+        authDb.sessions = authDb.sessions.filter(x => x.userId !== target.id);
+        authDb.resets = authDb.resets.filter(x => x.userId !== target.id);
+        saveAuth();
+        adminLog('hapus-user', { username: target.username, snippet_ikut_dihapus: milik.length });
+        return ok(res, { dihapus: target.username, snippet_ikut_dihapus: milik.length });
+      }
+      const adminPwMatch = u.pathname.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]+)\/password$/);
+      if (adminPwMatch && req.method === 'POST') {
+        const target = authDb.users.find(u2 => u2.id === adminPwMatch[1]);
+        if (!target) return fail(res, 404, 'User tidak ditemukan.');
+        let data; try { data = await readJson(req); } catch { return fail(res, 400, 'Body harus JSON.'); }
+        const password = String(data.password || '');
+        if (password.length < 8 || password.length > 200) return fail(res, 400, 'Password minimal 8 karakter.');
+        target.passwordHash = hashPassword(password);
+        authDb.sessions = authDb.sessions.filter(x => x.userId !== target.id);
+        authDb.resets = authDb.resets.filter(x => x.userId !== target.id);
+        saveAuth();
+        adminLog('reset-password-user', { username: target.username });
+        return ok(res, { username: target.username, pesan: 'Password diganti, semua session user itu dimatikan.' });
+      }
+      if (u.pathname === '/api/admin/snippets' && req.method === 'GET') {
+        return ok(res, allSnippets().map(snippetMeta));
+      }
+      const adminSnipMatch = u.pathname.match(/^\/api\/admin\/snippet\/([A-Za-z0-9_-]+)$/);
+      if (adminSnipMatch && req.method === 'GET') {
+        const x = loadSnippet(adminSnipMatch[1]);
+        if (!x) return fail(res, 404, 'Snippet tidak ditemukan.');
+        return ok(res, x);
+      }
+      if (adminSnipMatch && (req.method === 'PUT' || req.method === 'PATCH')) {
+        const x = loadSnippet(adminSnipMatch[1]);
+        if (!x) return fail(res, 404, 'Snippet tidak ditemukan.');
+        let data; try { data = JSON.parse(await readBody(req, 700 * 1024)); } catch { return fail(res, 400, 'Body harus JSON, maks 512 KB isi.'); }
+        if (typeof data.content === 'string') {
+          if (!data.content.trim()) return fail(res, 400, 'Isi code masih kosong.');
+          if (Buffer.byteLength(data.content) > 512 * 1024) return fail(res, 413, 'Isi kegedean, maks 512 KB.');
+          if (data.content.includes('\0')) return fail(res, 400, 'Cuma file teks/code yang bisa disimpan.');
+          x.content = data.content;
+        }
+        if (data.title !== undefined) x.title = String(data.title || '').slice(0, 120);
+        if (data.filename !== undefined) x.filename = String(data.filename || '').replace(/[^\w.\- ]/g, '').slice(0, 120);
+        if (data.language !== undefined) x.language = String(data.language || 'text').slice(0, 30);
+        if (data.visibility !== undefined) x.visibility = data.visibility === 'private' ? 'private' : 'public';
+        if (data.expires_days !== undefined) {
+          const days = [0, 1, 7, 30].includes(Number(data.expires_days)) ? Number(data.expires_days) : 0;
+          x.expires = days ? Date.now() + days * 86400000 : null;
+        }
+        x.updated = Date.now();
+        fs.writeFileSync(path.join(SNIP_DIR, x.id + '.json'), JSON.stringify(x));
+        ogCache.delete(x.id);
+        adminLog('edit-snippet', { id: x.id, title: x.title, owner: x.owner || null });
+        return ok(res, snippetMeta(x));
+      }
+      if (adminSnipMatch && req.method === 'DELETE') {
+        const x = loadSnippet(adminSnipMatch[1]);
+        if (!x) return fail(res, 404, 'Snippet tidak ditemukan.');
+        fs.unlinkSync(path.join(SNIP_DIR, x.id + '.json'));
+        ogCache.delete(x.id);
+        adminLog('hapus-snippet', { id: x.id, title: x.title, owner: x.owner || null });
+        return ok(res, { dihapus: x.id });
+      }
+      return fail(res, 404, 'Endpoint admin tidak ditemukan.');
+    }
     if (u.pathname === '/api/my/snippets' && req.method === 'GET') {
       const me = currentUser(req);
       if (!me) return fail(res, 401, 'Masuk dulu ya.');
@@ -654,7 +784,7 @@ const server = http.createServer(async (req, res) => {
     const snipMatch = u.pathname.match(/^\/api\/snippet\/([A-Za-z0-9_-]+)$/);
     if (snipMatch && req.method === 'GET') {
       const s = loadSnippet(snipMatch[1]);
-      if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId))
+      if (!s || !canViewSnippet(s, currentUser(req)))
         return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
       const { ownerId, ...pub } = s;
       return ok(res, pub);
@@ -665,7 +795,7 @@ const server = http.createServer(async (req, res) => {
       if (!me) return fail(res, 401, 'Masuk dulu ya.');
       const s = loadSnippet(snipMatch[1]);
       if (!s) return fail(res, 404, 'Snippet tidak ditemukan.');
-      if (s.ownerId !== me.id) return fail(res, 403, 'Itu bukan snippet kamu.');
+      if (s.ownerId !== me.id && !isAdmin(me)) return fail(res, 403, 'Itu bukan snippet kamu.');
       fs.unlinkSync(path.join(SNIP_DIR, s.id + '.json'));
       ogCache.delete(s.id);
       return ok(res, { dihapus: s.id });
@@ -673,7 +803,7 @@ const server = http.createServer(async (req, res) => {
     const rawMatch = u.pathname.match(/^\/(raw|dl)\/([A-Za-z0-9_-]+)$/);
     if (rawMatch && (req.method === 'GET' || req.method === 'HEAD')) {
       const s = loadSnippet(rawMatch[2]);
-      if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId))
+      if (!s || !canViewSnippet(s, currentUser(req)))
         return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
       const name = s.filename || (s.id + '.txt');
       res.writeHead(200, {

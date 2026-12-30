@@ -26,10 +26,11 @@ body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:16px/
 a{color:inherit}
 img,svg,video{max-width:100%;height:auto}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(14px,4vw,20px) 72px}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;background:var(--bg);border-bottom:2px solid var(--line)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:12px 0;background:var(--bg);border-bottom:2px solid var(--line)}
 .logo{font:800 24px var(--sans);letter-spacing:-1px;text-decoration:none}
 .logo i{font-style:normal;color:var(--orange)}
-nav{display:flex;gap:2px;margin-left:auto;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+nav{display:flex;gap:2px;margin-left:auto;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
+#header-cta{flex:none}
 nav a{white-space:nowrap;text-decoration:none;font-size:14.5px;font-weight:600;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px}
 nav a:hover,nav a.on{background:var(--soft)}
 button,a.btn{white-space:nowrap;font:700 14.5px var(--sans);cursor:pointer;border-radius:99px;min-height:44px;padding:10px 18px;border:2px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s,box-shadow .12s}
@@ -117,22 +118,34 @@ footer a:hover{color:var(--ink)}
 .authbox p.sub{color:var(--dim);margin:0 0 20px}
 .authlinks{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:600}
 .authlinks a{color:var(--ink)}
-#nav-auth{display:inline-flex;align-items:center;gap:2px}
+#nav-auth,#nav-admin{display:inline-flex;align-items:center;gap:2px}
 .badge.priv{background:var(--orange);color:#fff}
 .delbtn{border-color:var(--orange);color:var(--orange)}
+.adminstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:24px 0}
+.adminstats div{border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:16px}
+.adminstats b{display:block;font-size:30px;letter-spacing:-1px}
+.adminstats span{color:var(--dim);font-size:13px;font-weight:600}
+.adminrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:14px 16px;margin-bottom:10px}
+.adminrow .grow{flex:1;min-width:min(100%,220px)}
+.adminrow .grow b{display:block;word-break:break-word}
+.adminrow .grow span{color:var(--dim);font:12.5px var(--mono);word-break:break-all}
+.adminrow button,.adminrow a.btn{min-height:42px;padding:8px 14px;font-size:13.5px}
+.badge.admin{background:var(--orange);color:#fff}
+#admin-edit{border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:20px;box-shadow:8px 8px 0 var(--lime);margin:20px 0}
+#admin-edit textarea{min-height:38vh}
 @media(max-width:900px){
 .hero{padding:48px 0 4px}
 .step{grid-template-columns:52px 1fr 1.1fr;gap:14px}
 }
 @media(max-width:760px){
-.wrap{padding-bottom:56px}
+.wrap{padding-bottom:118px}
 header{gap:8px;padding:10px 0}
 .logo{font-size:22px}
-nav{order:3;flex-basis:100%;margin-left:0;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
-nav::-webkit-scrollbar{display:none}
-nav a{padding:8px 10px;min-height:40px;font-size:14px}
-nav a.btn{padding:8px 14px;min-height:40px}
-#nav-auth{display:contents}
+#header-cta{margin-left:auto;padding:8px 16px;min-height:42px;font-size:14px}
+.cta-long{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;display:flex;justify-content:space-around;gap:0;background:var(--paper);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1 1 0;justify-content:center;padding:8px 4px;min-height:48px;font-size:13.5px;border-radius:12px;overflow:hidden;text-overflow:ellipsis}
+#nav-auth,#nav-admin{display:contents}
 .hero{padding:36px 0 4px}
 .hero h1{font-size:clamp(38px,11vw,54px);letter-spacing:-1.5px}
 .lede{font-size:16px}
@@ -155,12 +168,12 @@ section{margin-top:48px}
 .pagehead h1{font-size:clamp(32px,9vw,44px);letter-spacing:-1.2px}
 .pagehead p{font-size:15.5px}
 .tools{grid-template-columns:1fr}
-ul.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-ul.list li a{min-height:0;padding:13px;gap:8px;border-radius:14px}
-ul.list .t b{font-size:14.5px}
-ul.list .t span{white-space:normal;word-break:break-all;line-height:1.45}
-.badge{font-size:11px;padding:2px 8px}
-ul.list .m{line-height:1.5;word-break:break-word}
+ul.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ul.list li a{min-height:118px;padding:11px;gap:7px;border-radius:14px}
+ul.list .t b{font-size:13.5px;line-height:1.3}
+ul.list .t span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.badge{font-size:10.5px;padding:2px 7px;border-width:1.5px}
+ul.list .m{font-size:11px;line-height:1.45;word-break:break-word}
 textarea{min-height:40vh;font-size:13px;padding:14px}
 .bar{gap:8px}
 .bar button,.bar a.btn{flex:1 1 auto;padding:10px 12px}
@@ -171,8 +184,8 @@ textarea{min-height:40vh;font-size:13px;padding:14px}
 footer{gap:12px;margin-top:56px}
 }
 @media(max-width:400px){
-ul.list{grid-template-columns:minmax(0,1fr)}
-ul.list li a{min-height:0}
+ul.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ul.list li a{min-height:112px;padding:10px}
 .stats div{flex-basis:100%}
 .stats div+div{border-left:0;border-top:2px solid var(--line)}
 .cta a.btn{flex-basis:100%}
@@ -185,9 +198,8 @@ ul.list li a{min-height:0}
 <nav aria-label="Utama">
 <a href="/snippets" id="nav-list">Snippet</a>
 <a href="/api">API</a>
-<span id="nav-auth"><a href="/login">Masuk</a><a href="/daftar">Daftar</a></span>
-<a class="btn primary" href="/new" style="min-height:44px">+ Buat snippet</a>
-</nav></header>
+<span id="nav-admin"></span><span id="nav-auth"><a href="/login">Masuk</a><a href="/daftar">Daftar</a></span>
+</nav><a class="btn primary" id="header-cta" href="/new">+ Buat<span class="cta-long"> snippet</span></a></header>
 
 <main id="home">
 <div class="hero">
@@ -308,10 +320,43 @@ ul.list li a{min-height:0}
 <div class="pagehead"><h1 id="acc-title">Akun saya</h1><p id="acc-sub">Memuat…</p></div>
 <div class="bar">
 <a class="btn primary" href="/new">+ Buat snippet</a>
+<a class="btn hidden" id="acc-admin" href="/admin">Panel admin</a>
 <button type="button" id="acc-logout">Keluar</button>
 </div>
 <h2 class="sec" style="margin-top:28px">Snippet saya</h2>
 <ul class="list" id="acc-list"><li class="empty">Memuat…</li></ul>
+</main>
+
+<main id="admin" class="hidden">
+<div class="pagehead"><h1>Panel admin</h1><p id="admin-sub">Memuat…</p></div>
+<div class="msg" id="admin-msg" aria-live="polite"></div>
+<div class="adminstats" id="admin-stats"></div>
+<div class="tabs" role="tablist">
+<button type="button" id="atab-users" class="on">User</button>
+<button type="button" id="atab-snips">Snippet</button>
+</div>
+<div id="admin-users">
+<div class="tools" style="grid-template-columns:1fr"><input id="admin-uq" type="search" placeholder="Cari username atau email…" aria-label="Cari user"></div>
+<div id="admin-ulist"><div class="empty">Memuat…</div></div>
+</div>
+<div id="admin-snips" class="hidden">
+<div class="tools" style="grid-template-columns:1fr"><input id="admin-sq" type="search" placeholder="Cari judul, file, owner, atau id…" aria-label="Cari snippet"></div>
+<div id="admin-edit" class="hidden">
+<h2 class="sec" style="font-size:26px;margin-bottom:14px">Edit snippet</h2>
+<div class="grid" style="margin-top:0">
+<div><label for="ae-title">Judul</label><input id="ae-title" maxlength="120"></div>
+<div><label for="ae-filename">Nama file</label><input id="ae-filename" maxlength="120"></div>
+<div><label for="ae-lang">Bahasa</label><input id="ae-lang" maxlength="30"></div>
+<div><label for="ae-vis">Visibilitas</label><select id="ae-vis"><option value="public">Publik</option><option value="private">Privat</option></select></div>
+<div><label for="ae-exp">Kadaluarsa</label><select id="ae-exp"><option value="">Jangan ubah</option><option value="0">Selamanya</option><option value="1">1 hari</option><option value="7">7 hari</option><option value="30">30 hari</option></select></div>
+</div>
+<label for="ae-code">Code / isi file</label>
+<textarea id="ae-code" spellcheck="false"></textarea>
+<div class="bar"><button type="button" class="primary" id="ae-save">Simpan perubahan</button>
+<button type="button" id="ae-cancel">Batal</button></div>
+</div>
+<div id="admin-slist"><div class="empty">Memuat…</div></div>
+</div>
 </main>
 
 <footer><span>MyCode · Creator VaLen</span><a href="/snippets">Snippet</a><a href="/new">Buat snippet</a><a href="/api">API</a><span>maks 512 KB per snippet</span></footer>
@@ -437,6 +482,8 @@ var path=location.pathname;
 var viewMatch=path.match(/^\/s\/([A-Za-z0-9_-]+)$/);
 var ME=null;
 function renderNav(){
+  $('nav-admin').innerHTML=(ME&&ME.isAdmin)?'<a href="/admin" id="nav-admin-link">Admin</a>':'';
+  if(path==='/admin'&&$('nav-admin-link'))$('nav-admin-link').classList.add('on');
   var el=$('nav-auth');
   if(ME){
     el.innerHTML='<a href="/akun" id="nav-me">@'+esc(ME.username)+'</a>'+
@@ -452,6 +499,7 @@ function logout(){
 fetch('/api/auth/me').then(function(r){return r.json()}).then(function(d){
   ME=d.result&&d.result.user;renderNav();
   if(path==='/akun')showAccount();
+  if(path==='/admin')showAdmin();
 }).catch(function(){renderNav()});
 if(viewMatch)showView(viewMatch[1]);
 else if(path==='/new')showCreate();
@@ -460,7 +508,7 @@ else if(path==='/login')showAuth('login');
 else if(path==='/daftar')showAuth('daftar');
 else if(path==='/lupa')showAuth('lupa');
 else if(path==='/reset')showAuth('reset');
-else if(path==='/akun'){/* tunggu /api/auth/me */}
+else if(path==='/akun'||path==='/admin'){/* tunggu /api/auth/me */}
 else showHome();
 
 function showAuth(mode){
@@ -521,6 +569,7 @@ function showAccount(){
   $('acc-title').textContent='@'+ME.username;
   $('acc-sub').textContent=ME.email+' · bergabung '+new Date(ME.created).toLocaleDateString('id-ID');
   $('acc-logout').onclick=logout;
+  if(ME.isAdmin)$('acc-admin').classList.remove('hidden');
   fetch('/api/my/snippets').then(function(r){return r.json()}).then(function(d){
     var list=d.result||[];
     $('acc-list').innerHTML=list.length?list.map(function(s){
@@ -532,6 +581,144 @@ function showAccount(){
     }).join('')
     :'<li class="empty">Belum ada snippet atas namamu. <a href="/new">Buat yang pertama</a></li>';
   }).catch(function(){$('acc-list').innerHTML='<li class="empty">Gagal memuat snippet.</li>'});
+}
+
+function showAdmin(){
+  $('home').classList.add('hidden');$('admin').classList.remove('hidden');
+  document.title='Admin — MyCode';
+  if(!ME){location.href='/login?next='+encodeURIComponent('/admin');return}
+  if(!ME.isAdmin){
+    $('admin-sub').textContent='Halaman ini khusus admin.';
+    $('admin-msg').className='msg err';
+    $('admin-msg').textContent='Akun @'+ME.username+' bukan admin. Panel ini cuma buat @valen.';
+    return;
+  }
+  $('admin-sub').textContent='Masuk sebagai @'+ME.username+' — cuma akun ini yang bisa lihat panel ini.';
+  var msg=$('admin-msg'),users=[],snips=[],editing=null;
+  function showMsg(html,cls){msg.className='msg '+cls;msg.innerHTML=html;window.scrollTo({top:0,behavior:'smooth'})}
+  function api(url,opts){
+    return fetch(url,opts).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})});
+  }
+  function load(){
+    api('/api/admin/overview').then(function(x){
+      if(!x.ok){showMsg(esc(x.d.message||'Gagal memuat.'),'err');return}
+      var o=x.d.result;
+      $('admin-stats').innerHTML=
+        '<div><b>'+o.total_user+'</b><span>total user</span></div>'+
+        '<div><b>'+o.total_snippet+'</b><span>total snippet</span></div>'+
+        '<div><b>'+o.snippet_publik+'</b><span>snippet publik</span></div>'+
+        '<div><b>'+o.snippet_privat+'</b><span>snippet privat</span></div>'+
+        '<div><b>'+o.session_aktif+'</b><span>session aktif</span></div>'+
+        '<div><b>'+fmtSize(o.total_bytes)+'</b><span>total isi snippet</span></div>';
+    });
+    api('/api/admin/users').then(function(x){users=x.d.result||[];renderUsers()});
+    api('/api/admin/snippets').then(function(x){snips=x.d.result||[];renderSnips()});
+  }
+  $('atab-users').onclick=function(){setTab(true)};
+  $('atab-snips').onclick=function(){setTab(false)};
+  function setTab(u){
+    $('atab-users').classList.toggle('on',u);
+    $('atab-snips').classList.toggle('on',!u);
+    $('admin-users').classList.toggle('hidden',!u);
+    $('admin-snips').classList.toggle('hidden',u);
+  }
+  $('admin-uq').addEventListener('input',renderUsers);
+  $('admin-sq').addEventListener('input',renderSnips);
+  function renderUsers(){
+    var q=$('admin-uq').value.toLowerCase();
+    var rows=users.filter(function(u){return !q||(u.username+' '+u.email).toLowerCase().indexOf(q)>-1});
+    $('admin-ulist').innerHTML=rows.length?rows.map(function(u){
+      return '<div class="adminrow"><span class="grow"><b>@'+esc(u.username)+
+      (u.isAdmin?' <span class="badge admin">admin</span>':'')+'</b>'+
+      '<span>'+esc(u.email)+' · gabung '+new Date(u.created).toLocaleDateString('id-ID')+
+      ' · '+u.snippet+' snippet · '+u.session_aktif+' session aktif</span></span>'+
+      '<button type="button" data-act="snips" data-id="'+esc(u.id)+'">Snippetnya</button>'+
+      (u.isAdmin?'':'<button type="button" data-act="pw" data-id="'+esc(u.id)+'">Reset password</button>'+
+      '<button type="button" class="delbtn" data-act="deluser" data-id="'+esc(u.id)+'">Hapus user</button>')+
+      '</div>';
+    }).join(''):'<div class="empty">Tidak ada user yang cocok.</div>';
+    Array.prototype.forEach.call($('admin-ulist').querySelectorAll('button'),function(btn){
+      btn.onclick=function(){userAction(btn.getAttribute('data-act'),btn.getAttribute('data-id'))};
+    });
+  }
+  function userAction(act,id){
+    var u=users.filter(function(x){return x.id===id})[0];if(!u)return;
+    if(act==='snips'){setTab(false);$('admin-sq').value=u.username;renderSnips();return}
+    if(act==='pw'){
+      var pw=prompt('Password baru buat @'+u.username+' (min. 8 karakter). Session dia bakal dimatikan semua:');
+      if(!pw)return;
+      if(pw.length<8){showMsg('Password minimal 8 karakter.','err');return}
+      api('/api/admin/users/'+encodeURIComponent(id)+'/password',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw})})
+      .then(function(x){
+        if(x.ok){showMsg('Password @'+esc(u.username)+' diganti. Kasih tahu password barunya ke dia ya.','ok');load()}
+        else showMsg(esc(x.d.message||'Gagal.'),'err');
+      });
+      return;
+    }
+    if(act==='deluser'){
+      if(!confirm('Hapus user @'+u.username+'? '+u.snippet+' snippet miliknya ikut terhapus. Nggak bisa dibalikin.'))return;
+      api('/api/admin/users/'+encodeURIComponent(id),{method:'DELETE'}).then(function(x){
+        if(x.ok){showMsg('User @'+esc(u.username)+' dihapus, '+x.d.result.snippet_ikut_dihapus+' snippet ikut terhapus.','ok');load()}
+        else showMsg(esc(x.d.message||'Gagal.'),'err');
+      });
+    }
+  }
+  function renderSnips(){
+    var q=$('admin-sq').value.toLowerCase();
+    var rows=snips.filter(function(s){
+      return !q||((s.title||'')+' '+(s.filename||'')+' '+(s.owner||'')+' '+s.id).toLowerCase().indexOf(q)>-1;
+    });
+    $('admin-slist').innerHTML=rows.length?rows.map(function(s){
+      return '<div class="adminrow"><span class="grow"><b>'+esc(s.title||s.filename||'Tanpa judul')+'</b>'+
+      '<span>'+esc(s.filename||s.id)+' · '+(s.owner?'@'+esc(s.owner):'tanpa owner')+' · '+esc(langOf(s.filename,s.language))+
+      ' · '+s.lines+' baris · '+fmtSize(s.bytes)+' · '+ago(s.created)+'</span></span>'+
+      (s.visibility==='private'?'<span class="badge priv">privat</span>':'<span class="badge">publik</span>')+
+      '<a class="btn" href="/s/'+esc(s.id)+'">Buka</a>'+
+      '<button type="button" data-act="edit" data-id="'+esc(s.id)+'">Edit</button>'+
+      '<button type="button" class="delbtn" data-act="delsnip" data-id="'+esc(s.id)+'">Hapus</button></div>';
+    }).join(''):'<div class="empty">Tidak ada snippet yang cocok.</div>';
+    Array.prototype.forEach.call($('admin-slist').querySelectorAll('button'),function(btn){
+      btn.onclick=function(){snipAction(btn.getAttribute('data-act'),btn.getAttribute('data-id'))};
+    });
+  }
+  function snipAction(act,id){
+    var s=snips.filter(function(x){return x.id===id})[0];if(!s)return;
+    if(act==='delsnip'){
+      if(!confirm('Hapus snippet "'+(s.title||s.filename||id)+'"? Nggak bisa dibalikin.'))return;
+      api('/api/admin/snippet/'+encodeURIComponent(id),{method:'DELETE'}).then(function(x){
+        if(x.ok){showMsg('Snippet '+esc(id)+' dihapus.','ok');if(editing===id)closeEdit();load()}
+        else showMsg(esc(x.d.message||'Gagal.'),'err');
+      });
+      return;
+    }
+    if(act==='edit'){
+      api('/api/admin/snippet/'+encodeURIComponent(id)).then(function(x){
+        if(!x.ok){showMsg(esc(x.d.message||'Gagal memuat snippet.'),'err');return}
+        var f=x.d.result;editing=id;
+        $('ae-title').value=f.title||'';$('ae-filename').value=f.filename||'';
+        $('ae-lang').value=f.language||'';$('ae-vis').value=f.visibility||'public';
+        $('ae-exp').value='';$('ae-code').value=f.content||'';
+        $('admin-edit').classList.remove('hidden');
+        $('admin-edit').scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    }
+  }
+  function closeEdit(){editing=null;$('admin-edit').classList.add('hidden')}
+  $('ae-cancel').onclick=closeEdit;
+  $('ae-save').onclick=function(){
+    if(!editing)return;
+    var btn=this;btn.disabled=true;btn.textContent='Menyimpan…';
+    var body={title:$('ae-title').value,filename:$('ae-filename').value,language:$('ae-lang').value,
+      visibility:$('ae-vis').value,content:$('ae-code').value};
+    if($('ae-exp').value!=='')body.expires_days=Number($('ae-exp').value);
+    api('/api/admin/snippet/'+encodeURIComponent(editing),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+    .then(function(x){
+      btn.disabled=false;btn.textContent='Simpan perubahan';
+      if(x.ok){showMsg('Snippet '+esc(editing)+' tersimpan.','ok');closeEdit();load()}
+      else showMsg(esc(x.d.message||'Gagal simpan.'),'err');
+    });
+  };
+  load();
 }
 
 function showHome(){
@@ -640,7 +827,7 @@ function showView(id){
     $('vmeta').textContent=[s.filename,lang,s.id,s.owner?'@'+s.owner:null,
       s.visibility==='private'?'privat':null,new Date(s.created).toLocaleString('id-ID'),
       s.content.split('\n').length+' baris',fmtSize(new Blob([s.content]).size)].filter(Boolean).join(' · ');
-    if(ME&&s.owner===ME.username){
+    if(ME&&(s.owner===ME.username||ME.isAdmin)){
       $('vdel').classList.remove('hidden');
       $('vdel').onclick=function(){
         if(!confirm('Hapus snippet ini? Nggak bisa dibalikin.'))return;

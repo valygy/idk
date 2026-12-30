@@ -5,98 +5,113 @@
 <meta name="description" content="MyCode: tempel code atau upload file, simpan jadi snippet, bagikan link pendek dengan syntax highlight.">
 <link rel="canonical" href="https://valenygy.cv/">
 <style>
-:root{--bg:#020617;--card:#0e1223;--muted:#1a1e2f;--border:#334155;--fg:#f8fafc;--dim:#a8b6c8;--accent:#22c55e;--accent-fg:#052e16;--danger:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#f3f3ee;--paper:#fff;--ink:#12140f;--dim:#5c6058;--line:#12140f;--soft:#e3e4da;--lime:#c6f24e;--orange:#ff5a26;--code:#101216;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px 80px}
-header{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--border)}
-.logo{font:700 22px var(--mono);letter-spacing:-.5px;text-decoration:none}
-.logo i{font-style:normal;color:var(--accent)}
-nav{display:flex;gap:4px;margin-left:auto;align-items:center}
-nav a{text-decoration:none;color:var(--dim);font-size:14px;font-weight:600;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:6px}
-nav a:hover,nav a.on{color:var(--fg);background:var(--muted)}
-button,a.btn{font:600 14px var(--sans);cursor:pointer;border-radius:6px;min-height:44px;padding:10px 16px;border:1px solid var(--border);background:var(--muted);color:var(--fg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .18s,border-color .18s}
-button:hover,a.btn:hover{border-color:var(--dim)}
-button:active,a.btn:active{background:var(--border)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.primary:hover{background:#4ade80;border-color:#4ade80}
-.big{font-size:16px;padding:13px 22px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:14px 0;background:var(--bg);border-bottom:2px solid var(--line)}
+.logo{font:800 24px var(--sans);letter-spacing:-1px;text-decoration:none}
+.logo i{font-style:normal;color:var(--orange)}
+nav{display:flex;gap:2px;margin-left:auto;align-items:center}
+nav a{text-decoration:none;font-size:14.5px;font-weight:600;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px}
+nav a:hover,nav a.on{background:var(--soft)}
+button,a.btn{font:700 14.5px var(--sans);cursor:pointer;border-radius:99px;min-height:44px;padding:10px 18px;border:2px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s,box-shadow .12s}
+button:hover,a.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line)}
+button:active,a.btn:active{transform:none;box-shadow:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.primary{background:var(--lime)}
+.primary:hover{background:var(--lime)}
+.big{font-size:16px;padding:14px 26px}
 .hidden{display:none!important}
-/* landing */
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:52px 0 40px}
-.eyebrow{font:600 12px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
-h1{font-size:42px;line-height:1.12;letter-spacing:-1px;margin:0 0 16px}
-.lede{color:var(--dim);font-size:17px;margin:0 0 26px;max-width:44ch}
+.hero{padding:64px 0 8px}
+.hero h1{font-size:clamp(46px,9vw,92px);line-height:.98;letter-spacing:-3px;font-weight:850;margin:0;max-width:11ch}
+.hero h1 .hl{background:var(--lime);padding:0 .12em;border-radius:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero-row{display:flex;gap:28px;align-items:flex-end;justify-content:space-between;margin:26px 0 36px;flex-wrap:wrap}
+.lede{color:var(--dim);font-size:18px;margin:0;max-width:46ch}
+.lede b{color:var(--ink)}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
-.stats{display:flex;gap:28px;margin-top:34px;padding-top:20px;border-top:1px solid var(--border)}
-.stats b{display:block;font:700 20px var(--mono)}
-.stats span{color:var(--dim);font-size:12.5px}
-.window{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0b1120}
-.window-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--card);font:13px var(--mono);color:var(--dim)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--border);flex:none}
-.dot.g{background:var(--accent)}
-section{margin-top:48px}
-h2.sec{font:600 13px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin:0 0 16px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.step{border:1px solid var(--border);border-radius:10px;padding:18px;background:var(--card)}
-.step b{font:700 13px var(--mono);color:var(--accent);display:block;margin-bottom:8px}
-.step h3{margin:0 0 6px;font-size:16px}
-.step p{margin:0;color:var(--dim);font-size:14px}
-.langs{font:13px/2.1 var(--mono);color:var(--dim);word-spacing:6px}
-.langs b{color:var(--fg);font-weight:600}
-/* forms + lists */
-.pagehead{padding:34px 0 6px}
-.pagehead h1{font-size:32px;margin-bottom:8px}
-.pagehead p{color:var(--dim);margin:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 14px}
-label{font:600 12px var(--mono);letter-spacing:.8px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:6px}
-input,select{width:100%;min-height:44px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--fg);font:15px var(--sans)}
-textarea{width:100%;min-height:44vh;padding:14px;background:#0b1120;border:1px solid var(--border);border-radius:8px;color:#e2e8f0;font:13.5px/1.65 var(--mono);resize:vertical;tab-size:2}
-textarea.drag{border-color:var(--accent)}
-.tabs{display:flex;gap:6px;margin-bottom:8px}
-.tabs button{min-height:40px;padding:8px 16px;color:var(--dim)}
-.tabs button.on{color:var(--fg);background:var(--card);border-color:var(--dim)}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.window{border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--code);box-shadow:8px 8px 0 var(--lime)}
+.window-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #262a33;font:13px var(--mono);color:#9aa3b2}
+.dot{width:11px;height:11px;border-radius:50%;background:#2c313c;flex:none}
+.dot.g{background:var(--lime)}.dot.o{background:var(--orange)}
+.window-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #262a33;font:13px var(--mono);color:#9aa3b2}
+.window-foot .pill{background:#1b1f27;border:1px solid #2c313c;border-radius:99px;padding:6px 12px;color:#e8ecf3}
+.window-foot .pill b{color:var(--lime);font-weight:600}
+.stats{display:flex;gap:0;margin-top:44px;border:2px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.stats div{flex:1;padding:18px 20px}
+.stats div+div{border-left:2px solid var(--line)}
+.stats b{display:block;font-size:26px;letter-spacing:-1px}
+.stats span{color:var(--dim);font-size:13px}
+.marquee{margin:52px -20px 0;border-top:2px solid var(--line);border-bottom:2px solid var(--line);background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;padding:10px 0;font:700 15px var(--mono)}
+.marquee span{display:inline-block;animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{margin-top:64px}
+h2.sec{font-size:clamp(28px,5vw,40px);letter-spacing:-1.5px;margin:0 0 20px;font-weight:850}
+.steps{border-top:2px solid var(--line)}
+.step{display:grid;grid-template-columns:64px 1fr 1.2fr;gap:20px;align-items:baseline;padding:22px 4px;border-bottom:2px solid var(--line)}
+.step b{font:800 15px var(--mono);background:var(--lime);border:2px solid var(--line);border-radius:99px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center}
+.step h3{margin:0;font-size:20px;letter-spacing:-.5px}
+.step p{margin:0;color:var(--dim)}
+.pagehead{padding:48px 0 6px}
+.pagehead h1{font-size:clamp(36px,7vw,56px);letter-spacing:-2px;line-height:1.02;margin:0 0 10px;font-weight:850}
+.pagehead p{color:var(--dim);margin:0;font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 16px}
+label{font:700 12px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:7px}
+input,select{width:100%;min-height:48px;padding:11px 14px;background:var(--paper);border:2px solid var(--line);border-radius:12px;color:var(--ink);font:15px var(--sans)}
+textarea{width:100%;min-height:46vh;padding:16px;background:var(--code);border:2px solid var(--line);border-radius:16px;color:#e8ecf3;font:13.5px/1.65 var(--mono);resize:vertical;tab-size:2;box-shadow:6px 6px 0 var(--soft)}
+textarea.drag{border-color:var(--orange)}
+.tabs{display:inline-flex;gap:4px;margin-bottom:12px;background:var(--soft);border:2px solid var(--line);border-radius:99px;padding:4px}
+.tabs button{min-height:40px;padding:7px 18px;border:0;background:transparent;box-shadow:none;transform:none}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
 .bar .sp{flex:1}
 .count{color:var(--dim);font:13px var(--mono)}
-.msg{margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:6px;background:var(--card);display:none;word-break:break-all}
-.msg.err{display:block;border-color:var(--danger);color:#fecaca}
-.msg.ok{display:block;border-color:var(--accent)}
-.msg a{color:var(--accent);font-family:var(--mono)}
-ul.list{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)}
-ul.list li+li{border-top:1px solid var(--border)}
-ul.list li a{display:flex;gap:12px;padding:14px 16px;text-decoration:none;min-height:44px;align-items:center;transition:background .15s}
-ul.list li a:hover{background:var(--muted)}
+.msg{margin:12px 0;padding:13px 16px;border:2px solid var(--line);border-radius:12px;background:var(--paper);display:none;word-break:break-all;font-weight:600}
+.msg.err{display:block;background:#ffe3d9}
+.msg.ok{display:block;background:#e9f9c8}
+.msg a{font-family:var(--mono)}
+ul.list{list-style:none;margin:0;padding:0;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+ul.list li+li{border-top:1.5px solid var(--soft)}
+ul.list li a{display:flex;gap:14px;padding:16px 18px;text-decoration:none;min-height:44px;align-items:center}
+ul.list li a:hover{background:#f7fbe9}
 ul.list .t{flex:1;min-width:0}
-ul.list .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ul.list .t span{color:var(--dim);font:12.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.badge{font:600 11.5px var(--mono);color:var(--accent);border:1px solid var(--border);border-radius:99px;padding:3px 9px;flex:none;background:var(--bg)}
+ul.list .t b{display:block;font-weight:750;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.list .t span{color:var(--dim);font:12.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;margin-top:2px}
+.badge{font:700 11.5px var(--mono);border:2px solid var(--line);border-radius:99px;padding:3px 10px;flex:none;background:var(--lime)}
 ul.list .m{color:var(--dim);font:12px var(--mono);flex:none;text-align:right}
-.empty{padding:28px 16px;text-align:center;color:var(--dim)}
-.tools{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:20px 0 14px}
+.empty{padding:32px 16px;text-align:center;color:var(--dim)}
+.tools{display:grid;grid-template-columns:1fr 200px;gap:10px;margin:24px 0 16px}
 .meta{color:var(--dim);font:13px var(--mono);margin:8px 0 0;word-break:break-all}
-.viewtitle{font-size:26px;letter-spacing:-.5px;margin:30px 0 4px;word-break:break-word}
-/* code + syntax highlight */
-.codewrap{display:flex;overflow:auto;background:#0b1120;border:1px solid var(--border);border-radius:8px;max-height:75vh}
-.gutter{position:sticky;left:0;flex:none;padding:14px 10px 14px 14px;text-align:right;background:#0b1120;border-right:1px solid #1e293b;color:#475569;font:13.5px/1.65 var(--mono);user-select:none;white-space:pre}
-pre.code{margin:0;padding:14px 18px;font:13.5px/1.65 var(--mono);color:#e2e8f0;white-space:pre;flex:1}
-.hero pre.code{max-height:none}
-.tok-k{color:#c084fc}.tok-s{color:#86efac}.tok-n{color:#fbbf24}.tok-c{color:#64748b;font-style:italic}
-.tok-f{color:#60a5fa}.tok-t{color:#2dd4bf}.tok-p{color:#93c5fd}.tok-o{color:#94a3b8}
-.tok-tag{color:#f87171}.tok-attr{color:#fbbf24}.tok-b{color:#f472b6}.tok-h{color:#22c55e;font-weight:700}
-footer{color:var(--dim);font-size:13px;margin-top:56px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap}
-footer a{color:var(--dim)}
+.viewtitle{font-size:clamp(28px,6vw,44px);letter-spacing:-1.5px;line-height:1.05;margin:44px 0 6px;font-weight:850;word-break:break-word}
+.codewrap{display:flex;overflow:auto;background:var(--code);border:2px solid var(--line);border-radius:16px;max-height:75vh;box-shadow:6px 6px 0 var(--soft)}
+.window .codewrap{border:0;border-radius:0;box-shadow:none;max-height:none}
+.gutter{position:sticky;left:0;flex:none;padding:16px 10px 16px 16px;text-align:right;background:var(--code);border-right:1px solid #262a33;color:#4b5261;font:13.5px/1.65 var(--mono);user-select:none;white-space:pre}
+pre.code{margin:0;padding:16px 18px;font:13.5px/1.65 var(--mono);color:#e8ecf3;white-space:pre;flex:1}
+.tok-k{color:#c792ea}.tok-s{color:#b7e986}.tok-n{color:#ffcb6b}.tok-c{color:#69707d;font-style:italic}
+.tok-f{color:#82aaff}.tok-t{color:#5eead4}.tok-p{color:#a5c8ff}.tok-o{color:#8b93a3}
+.tok-tag{color:#ff7a93}.tok-attr{color:#ffcb6b}.tok-b{color:#f78cbf}.tok-h{color:var(--lime);font-weight:700}
+footer{color:var(--dim);font-size:13.5px;margin-top:72px;padding-top:20px;border-top:2px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;font-weight:600}
+footer a{color:var(--dim);text-decoration:none}
+footer a:hover{color:var(--ink)}
 @media(max-width:760px){
-.hero{grid-template-columns:1fr;padding:36px 0 28px;gap:28px}
-h1{font-size:34px}.steps{grid-template-columns:1fr}
-.grid{grid-template-columns:1fr}.tools{grid-template-columns:1fr}
-nav a{padding:10px 7px}ul.list .m{display:none}
-textarea{min-height:40vh}
+.wrap{padding:0 16px 56px}
+.hero{padding:40px 0 4px}
+.hero h1{letter-spacing:-2px}
+.window{box-shadow:5px 5px 0 var(--lime)}
+.stats div{padding:14px}
+.stats b{font-size:20px}
+.step{grid-template-columns:48px 1fr}
+.step p{grid-column:2}
+.grid,.tools{grid-template-columns:1fr}
+nav a{padding:10px 8px}
+nav a.btn{padding:10px 14px}
+ul.list .m{display:none}
+textarea{min-height:42vh}
+.marquee{margin-left:-16px;margin-right:-16px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style></head><body><div class="wrap">
 <header><a class="logo" href="/">mycode<i>.</i></a>
 <nav aria-label="Utama">
@@ -107,13 +122,18 @@ textarea{min-height:40vh}
 
 <main id="home">
 <div class="hero">
-<div>
-<p class="eyebrow">Snippet code &amp; file</p>
-<h1>Tempel code.<br>Dapat link.<br>Bagikan.</h1>
-<p class="lede">Simpan potongan code atau file teks jadi halaman sendiri di <b>valenygy.cv</b>, lengkap dengan syntax highlight sesuai ekstensinya. Tanpa akun, tanpa ribet.</p>
+<h1>Tempel code, <span class="hl">langsung</span> jadi link.</h1>
+<div class="hero-row">
+<p class="lede">MyCode nyimpan potongan code atau file teks jadi halaman sendiri di <b>valenygy.cv</b> — syntax highlight ngikutin ekstensi file-nya. Tanpa akun, tanpa ribet.</p>
 <div class="cta">
 <a class="btn primary big" href="/new">Buat snippet</a>
 <a class="btn big" href="/snippets">Lihat snippet</a>
+</div>
+</div>
+<div class="window">
+<div class="window-bar"><span class="dot o"></span><span class="dot"></span><span class="dot g"></span><span style="margin-left:6px">halo.js</span></div>
+<pre class="code" id="sample"></pre>
+<div class="window-foot"><span class="pill">valenygy.cv/s/<b>Na4bgvd</b></span><span>link pendek, siap dibagikan</span></div>
 </div>
 <div class="stats">
 <div><b id="st-total">–</b><span>snippet tersimpan</span></div>
@@ -121,30 +141,19 @@ textarea{min-height:40vh}
 <div><b>20+</b><span>bahasa di-highlight</span></div>
 </div>
 </div>
-<div class="window" aria-hidden="true">
-<div class="window-bar"><span class="dot g"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px">halo.js</span></div>
-<pre class="code" id="sample"></pre>
-</div>
-</div>
-
+<div class="marquee" aria-hidden="true"><span>JavaScript ✦ TypeScript ✦ Python ✦ HTML ✦ CSS ✦ JSON ✦ Bash ✦ PHP ✦ Java ✦ Go ✦ Rust ✦ SQL ✦ Markdown ✦ YAML ✦ C/C++ ✦ Ruby ✦ Lua ✦ Kotlin ✦ Swift ✦ Valen ✦ JavaScript ✦ TypeScript ✦ Python ✦ HTML ✦ CSS ✦ JSON ✦ Bash ✦ PHP ✦ Java ✦ Go ✦ Rust ✦ SQL ✦ Markdown ✦ YAML ✦ C/C++ ✦ Ruby ✦ Lua ✦ Kotlin ✦ Swift ✦ Valen ✦ </span></div>
 <section>
-<h2 class="sec">Cara pakai</h2>
+<h2 class="sec">Cara pakainya gampang.</h2>
 <div class="steps">
-<div class="step"><b>01</b><h3>Tempel atau upload</h3><p>Paste code langsung, atau upload file teks/code dari HP. Nama file menentukan bahasa highlight-nya.</p></div>
-<div class="step"><b>02</b><h3>Simpan</h3><p>Kasih judul kalau mau, pilih kadaluarsa: selamanya, 1, 7, atau 30 hari.</p></div>
-<div class="step"><b>03</b><h3>Bagikan link</h3><p>Dapat link pendek valenygy.cv/s/… yang bisa dibuka siapa saja, plus Raw dan Download.</p></div>
+<div class="step"><b>1</b><h3>Tempel atau upload</h3><p>Paste code langsung, atau upload file teks/code dari HP. Nama file nentuin bahasa highlight-nya.</p></div>
+<div class="step"><b>2</b><h3>Simpan</h3><p>Kasih judul kalau mau, pilih kadaluarsa: selamanya, 1, 7, atau 30 hari.</p></div>
+<div class="step"><b>3</b><h3>Bagikan link-nya</h3><p>Dapat link pendek valenygy.cv/s/… yang bisa dibuka siapa saja, plus Raw dan Download.</p></div>
 </div>
 </section>
-
-<section>
-<h2 class="sec">Bahasa yang di-highlight</h2>
-<p class="langs"><b>JavaScript</b> TypeScript <b>Python</b> HTML CSS <b>JSON</b> Bash PHP <b>Java</b> Go Rust <b>SQL</b> Markdown YAML <b>C/C++</b> C# Ruby <b>Lua</b> Kotlin Swift <b>Valen</b> dan lainnya</p>
-</section>
-
 <section>
 <h2 class="sec">Snippet terbaru</h2>
 <ul class="list" id="home-recent"><li class="empty">Memuat…</li></ul>
-<p style="margin-top:14px"><a class="btn" href="/snippets">Lihat semua snippet</a></p>
+<p style="margin-top:16px"><a class="btn" href="/snippets">Lihat semua snippet</a></p>
 </section>
 </main>
 

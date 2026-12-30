@@ -5,77 +5,111 @@
 <meta name="description" content="MyCode REST API publik buat bot WhatsApp, tanpa API key.">
 <link rel="canonical" href="https://valenygy.cv/">
 <style>
+:root{
+--bg:#020617;--card:#0e1223;--muted:#1a1e2f;--border:#334155;
+--fg:#f8fafc;--dim:#94a3b8;--accent:#22c55e;--post:#f59e0b;
+--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:#f4f7ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-background:
-radial-gradient(560px 380px at 12% -6%,rgba(94,234,212,.55),transparent 65%),
-radial-gradient(640px 440px at 96% 4%,rgba(129,140,248,.6),transparent 65%),
-radial-gradient(520px 520px at 50% 112%,rgba(244,114,182,.42),transparent 65%),
-linear-gradient(160deg,#0b1026,#101a3d 55%,#0a0f24)}
-.wrap{max-width:860px;margin:0 auto;padding:26px 16px 56px}
-.glass{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 45%,rgba(255,255,255,.10));
-border:1px solid rgba(255,255,255,.32);border-radius:24px;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 32px rgba(2,6,23,.28)}
-@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-.glass{-webkit-backdrop-filter:blur(14px) saturate(165%);backdrop-filter:blur(14px) saturate(165%)}}
-.hero{padding:26px 22px;border-radius:30px;margin-bottom:16px}
-h1{font-size:clamp(34px,8vw,52px);letter-spacing:.5px;margin:0;line-height:1.05}
-h1 span{background:linear-gradient(90deg,#5eead4,#a5b4fc,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:rgba(244,247,255,.82);margin:10px 0 0;line-height:1.55}
-.pill{display:inline-block;margin-top:14px;padding:7px 13px;border-radius:999px;font-size:13px;
-background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#99f6e4;word-break:break-all}
-.card{padding:16px 18px;margin:12px 0}
-.method{display:inline-block;padding:3px 10px;margin-right:9px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.6px;
-color:#06281f;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(94,234,212,.85));
-box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(45,212,191,.35)}
-.method.post{color:#2b1065;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(196,181,253,.9));
-box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(167,139,250,.4)}
-.desc{color:rgba(244,247,255,.78);margin-top:8px;font-size:14px;line-height:1.5}
-pre{margin:12px 0 0;padding:14px;overflow:auto;font-size:13px;color:#e0f2fe;border-radius:18px;
-background:rgba(2,6,23,.38);border:1px solid rgba(255,255,255,.22);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-button{margin-top:14px;padding:11px 20px;border:1px solid rgba(255,255,255,.5);border-radius:999px;cursor:pointer;
-font:inherit;font-weight:700;color:#06281f;
-background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(94,234,212,.75));
-box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(45,212,191,.35)}
-footer{color:rgba(244,247,255,.62);margin-top:26px;font-size:13px;text-align:center}
-/* HP: tanpa backdrop-filter sama sekali (itu yang bikin berat/lag saat scroll).
-   Efek kaca tetap dari gradasi + border terang, tanpa blur real-time. */
-@media(max-width:768px){
-body{background:linear-gradient(160deg,#0d1533,#14204d 55%,#0a0f24)}
-.glass{-webkit-backdrop-filter:none;backdrop-filter:none;
-background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.08) 45%,rgba(255,255,255,.13));
-box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
-.method,.method.post,button{box-shadow:inset 0 1px 0 #fff}
-pre{box-shadow:none}
-}
-@media(prefers-reduced-transparency:reduce){.glass{background:rgba(17,25,54,.92);-webkit-backdrop-filter:none;backdrop-filter:none}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+header{padding:28px 0 20px;border-bottom:1px solid var(--border)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 28px/1.1 var(--mono);letter-spacing:-.5px;margin:0}
+h1 i{font-style:normal;color:var(--accent)}
+.status{margin-left:auto;display:inline-flex;align-items:center;gap:7px;
+font:600 13px var(--mono);color:var(--dim)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--accent)}
+.sub{color:var(--dim);margin:10px 0 0;max-width:56ch}
+.base{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.base code{font:14px var(--mono);background:var(--card);border:1px solid var(--border);
+padding:10px 12px;border-radius:6px;word-break:break-all}
+button{font:600 14px var(--sans);cursor:pointer;border-radius:6px;
+min-height:44px;padding:10px 16px;border:1px solid var(--border);
+background:var(--muted);color:var(--fg)}
+button:active{background:var(--border)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.try{background:var(--accent);border-color:var(--accent);color:#052e16}
+.search{width:100%;margin:20px 0 4px;min-height:44px;padding:10px 12px;
+background:var(--card);border:1px solid var(--border);border-radius:6px;
+color:var(--fg);font:15px var(--sans)}
+.search::placeholder{color:var(--dim)}
+h2{font:600 13px var(--mono);letter-spacing:1.5px;text-transform:uppercase;
+color:var(--dim);margin:28px 0 8px}
+ul{list-style:none;margin:0;padding:0;border:1px solid var(--border);
+border-radius:8px;overflow:hidden;background:var(--card)}
+li+li{border-top:1px solid var(--border)}
+li{padding:13px 14px}
+.row{display:flex;align-items:center;gap:10px}
+.m{flex:none;font:700 11px var(--mono);letter-spacing:.5px;padding:3px 7px;
+border-radius:4px;color:#052e16;background:var(--accent)}
+.m.post{background:var(--post);color:#451a03}
+.path{font:14px var(--mono);word-break:break-all}
+.cp{margin-left:auto;flex:none;min-height:44px;min-width:44px;padding:8px 10px;
+font-size:13px;background:transparent}
+.desc{color:var(--dim);font-size:14px;margin:5px 0 0 0}
+.empty{display:none;color:var(--dim);padding:16px 14px}
+pre{margin:0;padding:14px;overflow:auto;font:13px/1.55 var(--mono);
+background:var(--card);border:1px solid var(--border);border-radius:8px;
+color:#e2e8f0;max-height:320px}
+.panel{margin-top:12px}
+footer{color:var(--dim);font-size:13px;margin-top:32px;
+padding-top:16px;border-top:1px solid var(--border)}
+footer code{font-family:var(--mono)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
-<header class="glass hero">
-<h1>MYCODE <span>API</span></h1>
-<p class="sub">REST API publik buat bot WhatsApp · tanpa API key<br>Base URL: <code>https://valenygy.cv</code></p>
-<span class="pill" id="st">cek status…</span>
+<header>
+<div class="top"><h1>mycode<i>.</i>api</h1>
+<span class="status"><span class="dot" id="dot"></span><span id="st">cek status…</span></span></div>
+<p class="sub">REST API publik buat bot WhatsApp. Tanpa API key, tinggal panggil endpoint-nya.</p>
+<div class="base"><code id="base">https://valenygy.cv</code>
+<button type="button" data-copy="https://valenygy.cv">Salin base URL</button></div>
 </header>
 
-<div class="glass card"><span class="method">GET</span><code>/api/status</code><div class="desc">Status server + uptime.</div></div>
-<div class="glass card"><span class="method">GET</span><code>/api/quote</code><div class="desc">Quote acak bahasa Indonesia.</div></div>
-<div class="glass card"><span class="method">GET</span><code>/api/cuaca?kota=Jakarta</code><div class="desc">Cuaca kota: suhu, kelembapan, angin, kondisi.</div></div>
-<div class="glass card"><span class="method">GET</span><code>/api/kurs?dari=USD&amp;ke=IDR&amp;jumlah=10</code><div class="desc">Konversi mata uang.</div></div>
-<div class="glass card"><span class="method">GET</span><code>/api/wa-link?nomor=6281234567890&amp;teks=halo</code><div class="desc">Bikin link wa.me dari nomor.</div></div>
-<div class="glass card"><span class="method">GET</span><code>/api/qr?teks=halo</code><div class="desc">QR code PNG dari teks/link.</div></div>
-<div class="glass card"><span class="method">GET</span><code>/api/tiktok/search?q=hindia</code><div class="desc">Cari video TikTok.</div></div>
-<div class="glass card"><span class="method">GET</span><code>/api/tiktok/download?url=...</code><div class="desc">Download TikTok no watermark + HD + audio.</div></div>
-<div class="glass card"><span class="method post">POST</span><code>/api/echo</code><div class="desc">Echo body JSON (buat tes POST).</div></div>
+<label for="q" hidden>Cari endpoint</label>
+<input class="search" id="q" type="search" placeholder="Cari endpoint… mis. tiktok" autocomplete="off">
 
-<div class="glass card"><b>Coba langsung</b>
-<pre id="out">klik tombol di bawah…</pre>
-<button onclick="tes()">GET /api/status</button></div>
+<h2>Endpoint</h2>
+<ul id="list">
+<li><div class="row"><span class="m">GET</span><span class="path">/api/status</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/status">Salin</button></div><p class="desc">Status server dan uptime.</p></li>
+<li><div class="row"><span class="m">GET</span><span class="path">/api/quote</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/quote">Salin</button></div><p class="desc">Quote acak bahasa Indonesia.</p></li>
+<li><div class="row"><span class="m">GET</span><span class="path">/api/cuaca?kota=Jakarta</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/cuaca?kota=Jakarta">Salin</button></div><p class="desc">Cuaca kota: suhu, kelembapan, angin, kondisi.</p></li>
+<li><div class="row"><span class="m">GET</span><span class="path">/api/kurs?dari=USD&amp;ke=IDR&amp;jumlah=10</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/kurs?dari=USD&amp;ke=IDR&amp;jumlah=10">Salin</button></div><p class="desc">Konversi mata uang.</p></li>
+<li><div class="row"><span class="m">GET</span><span class="path">/api/wa-link?nomor=6281234567890&amp;teks=halo</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/wa-link?nomor=6281234567890&amp;teks=halo">Salin</button></div><p class="desc">Bikin link wa.me dari nomor.</p></li>
+<li><div class="row"><span class="m">GET</span><span class="path">/api/qr?teks=halo</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/qr?teks=halo">Salin</button></div><p class="desc">QR code PNG dari teks atau link.</p></li>
+<li><div class="row"><span class="m">GET</span><span class="path">/api/tiktok/search?q=hindia</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/tiktok/search?q=hindia">Salin</button></div><p class="desc">Cari video TikTok, hasil Indonesia duluan.</p></li>
+<li><div class="row"><span class="m">GET</span><span class="path">/api/tiktok/download?url=...</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/tiktok/download?url=">Salin</button></div><p class="desc">Download TikTok no watermark, HD, dan audio.</p></li>
+<li><div class="row"><span class="m post">POST</span><span class="path">/api/echo</span><button class="cp" type="button" data-copy="https://valenygy.cv/api/echo">Salin</button></div><p class="desc">Echo body JSON, buat tes POST.</p></li>
+<li class="empty" id="empty">Nggak ada endpoint yang cocok.</li>
+</ul>
 
-<footer>MyCode · Creator VaLen · https://valenygy.cv</footer>
+<h2>Coba langsung</h2>
+<pre id="out" aria-live="polite">Belum ada request.</pre>
+<div class="panel"><button class="try" type="button" id="tes">GET /api/status</button></div>
+
+<footer>MyCode · Creator VaLen · <code>valenygy.cv</code></footer>
 </div><script>
-fetch('/api/status').then(r=>r.json()).then(d=>{document.getElementById('st').textContent=d.result.online?'● online':'○ offline'})
-.catch(()=>document.getElementById('st').textContent='○ offline');
-function tes(){fetch('/api/status').then(r=>r.json()).then(d=>document.getElementById('out').textContent=JSON.stringify(d,null,2))}
+var st=document.getElementById('st'),dot=document.getElementById('dot');
+fetch('/api/status').then(function(r){return r.json()}).then(function(d){
+var on=d&&d.result&&d.result.online;
+st.textContent=on?'online':'offline';if(on)dot.className='dot on';
+}).catch(function(){st.textContent='offline'});
+document.getElementById('tes').onclick=function(){
+var out=document.getElementById('out');out.textContent='meminta…';
+fetch('/api/status').then(function(r){return r.json()})
+.then(function(d){out.textContent=JSON.stringify(d,null,2)})
+.catch(function(e){out.textContent='gagal: '+e.message})};
+document.addEventListener('click',function(e){
+var b=e.target.closest('[data-copy]');if(!b)return;
+var t=b.textContent;
+navigator.clipboard.writeText(b.dataset.copy).then(function(){
+b.textContent='Tersalin';setTimeout(function(){b.textContent=t},1200)})});
+var q=document.getElementById('q'),items=document.querySelectorAll('#list li:not(.empty)'),
+empty=document.getElementById('empty');
+q.addEventListener('input',function(){
+var v=q.value.toLowerCase(),n=0;
+items.forEach(function(li){var show=li.textContent.toLowerCase().indexOf(v)>-1;
+li.style.display=show?'':'none';if(show)n++});
+empty.style.display=n?'none':'block'});
 </script></body></html>

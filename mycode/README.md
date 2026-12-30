@@ -2,8 +2,8 @@
 
 REST API publik buat bot WhatsApp. Creator: VaLen.
 
-- Web + docs + API (domain utama): https://mycode.style.dev
-- Alias: https://valygy.sitey.my (DNS sitey kadang tidak reachable dari ISP Indonesia)
+- Web + docs + API (domain utama): https://valenygy.cv
+- Alias: https://mycode.style.dev
 - Tanpa API key, tanpa dependency (Node.js >= 18 bawaan saja)
 - Jalan di VPS (panel panelfreeval), kode di GitHub
 

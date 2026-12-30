@@ -1,7 +1,7 @@
 /**
  * MyCode — REST API publik buat bot WhatsApp
- * Domain utama: https://mycode.style.dev (docs + API, DNS reachable Indonesia)
- * Alias: https://valygy.sitey.my
+ * Domain utama: https://valenygy.cv (docs + API)
+ * Alias: https://mycode.style.dev, https://valygy.sitey.my
  * Creator: VaLen
  * Standalone Node.js, tanpa dependency, tanpa API key.
  */
@@ -212,9 +212,9 @@ const server = http.createServer(async (req, res) => {
       return ok(res, {
         nama: 'MyCode', versi: '1.0.0',
         endpoint: Object.keys(routes),
-        base_url: 'https://mycode.style.dev',
-        docs: 'https://mycode.style.dev/',
-        alias: 'https://valygy.sitey.my/',
+        base_url: 'https://valenygy.cv',
+        docs: 'https://valenygy.cv/',
+        alias: 'https://mycode.style.dev/',
       });
     }
     if (u.pathname === '/api/echo' && req.method === 'POST') {
@@ -228,7 +228,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const route = routes[u.pathname];
-    if (!route) return fail(res, 404, 'Endpoint tidak ditemukan. Lihat https://mycode.style.dev/');
+    if (!route) return fail(res, 404, 'Endpoint tidak ditemukan. Lihat https://valenygy.cv/');
     if (rateLimited(ip)) return fail(res, 429, 'Terlalu banyak request, coba lagi sebentar.');
     await route(req, res, u.searchParams);
   } catch (e) {

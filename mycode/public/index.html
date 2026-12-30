@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MyCode — REST API buat Bot WhatsApp</title>
-<link rel="canonical" href="https://mycode.style.dev/">
+<link rel="canonical" href="https://valenygy.cv/">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0a0a0a;color:#e8e8e8}
 .wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
@@ -17,7 +17,7 @@ button{background:#b6f09c;border:0;padding:8px 14px;font-family:inherit;font-wei
 footer{color:#777;margin-top:30px;font-size:13px}
 </style></head><body><div class="wrap">
 <h1>MYCODE <span>API</span></h1>
-<div class="sub">REST API publik buat bot WhatsApp · tanpa API key · <span id="st">cek status…</span><br>Base URL: <code>https://mycode.style.dev</code></div>
+<div class="sub">REST API publik buat bot WhatsApp · tanpa API key · <span id="st">cek status…</span><br>Base URL: <code>https://valenygy.cv</code></div>
 
 <div class="card"><span class="method">GET</span><code>/api/status</code><div class="desc">Status server + uptime.</div></div>
 <div class="card"><span class="method">GET</span><code>/api/quote</code><div class="desc">Quote acak bahasa Indonesia.</div></div>
@@ -33,7 +33,7 @@ footer{color:#777;margin-top:30px;font-size:13px}
 <pre id="out">klik tombol di bawah…</pre>
 <button onclick="tes()">GET /api/status</button></div>
 
-<footer>MyCode · Creator VaLen · domain utama https://mycode.style.dev · alias https://valygy.sitey.my</footer>
+<footer>MyCode · Creator VaLen · domain utama https://valenygy.cv · alias https://mycode.style.dev</footer>
 </div><script>
 fetch('/api/status').then(r=>r.json()).then(d=>{document.getElementById('st').textContent=d.result.online?'online ✅':'offline'})
 .catch(()=>document.getElementById('st').textContent='offline');

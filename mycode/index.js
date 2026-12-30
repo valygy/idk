@@ -9,6 +9,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { renderCard } = require('./og');
 
 const PORT = process.env.PORT || process.env.SERVER_PORT || 3017;
 const START = Date.now();
@@ -235,6 +236,97 @@ function readBody(req, limit) {
   });
 }
 
+
+// --- OG preview: meta + gambar kartu dinamis per snippet ---
+const ogCache = new Map();
+function escAttr(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function snippetDescription(s) {
+  const lines = String(s.content || '').split('\n');
+  const picked = [];
+  let inBlock = false;
+  for (const raw of lines.slice(0, 40)) {
+    const line = raw.trim();
+    if (!line && !picked.length) continue;
+    if (line.startsWith('#!')) continue;
+    if (line.startsWith('/*')) { inBlock = true; }
+    let text = null;
+    if (inBlock) {
+      text = line.replace(/^\/\*+/, '').replace(/\*+\/$/, '').replace(/^\*\s?/, '').trim();
+      if (line.includes('*/')) inBlock = false;
+    } else if (line.startsWith('//')) text = line.slice(2).trim();
+    else if (line.startsWith('#')) text = line.slice(1).trim();
+    else if (line.startsWith('<!--')) text = line.replace(/^<!--/, '').replace(/-->$/, '').trim();
+    else break;
+    if (!text) continue;
+    if (/^(creator|chval|chdax|chbackup|sumber|backup|base|note|name)\s*:/i.test(text)) continue;
+    if (/whatsapp\.com\/channel|plis jangan hapus/i.test(text)) continue;
+    picked.push(text.replace(/https?:\/\/\S+/g, '').trim());
+    if (picked.join(' ').length > 150) break;
+  }
+  let desc = picked.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  const lang = s.language || 'text';
+  const nLines = lines.length;
+  const bytes = Buffer.byteLength(s.content || '');
+  const size = bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + ' KB';
+  if (desc.length < 24) {
+    desc = 'Snippet ' + lang + (s.filename ? ' ' + s.filename : '') + ' di MyCode — ' + nLines + ' baris, ' + size + '. Buka, salin, raw, atau download.';
+  }
+  if (desc.length > 180) desc = desc.slice(0, 177).trim() + '...';
+  return desc;
+}
+function pageWithMeta(meta) {
+  let html = docs.toString('utf8');
+  html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + escAttr(meta.title) + '</title>');
+  html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + escAttr(meta.description) + '">');
+  html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + escAttr(meta.url) + '">');
+  html = html.replace(/<meta (?:property="og:[^"]*"|name="twitter:[^"]*") content="[^"]*">\n?/g, '');
+  const tags = [
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="MyCode">',
+    '<meta property="og:title" content="' + escAttr(meta.title) + '">',
+    '<meta property="og:description" content="' + escAttr(meta.description) + '">',
+    '<meta property="og:url" content="' + escAttr(meta.url) + '">',
+    '<meta property="og:image" content="' + escAttr(meta.image) + '">',
+    '<meta property="og:image:type" content="image/png">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:alt" content="' + escAttr(meta.title) + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:title" content="' + escAttr(meta.title) + '">',
+    '<meta name="twitter:description" content="' + escAttr(meta.description) + '">',
+    '<meta name="twitter:image" content="' + escAttr(meta.image) + '">',
+  ].join('\n');
+  return html.replace('</head>', tags + '\n</head>');
+}
+function sendPage(req, res, meta, code = 200) {
+  const body = pageWithMeta(meta);
+  res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+function sendOg(req, res, key, card) {
+  let png = ogCache.get(key);
+  if (!png) {
+    png = renderCard(card);
+    if (ogCache.size > 200) ogCache.clear();
+    ogCache.set(key, png);
+  }
+  res.writeHead(200, {
+    'content-type': 'image/png',
+    'content-length': png.length,
+    'cache-control': 'public, max-age=86400',
+    'access-control-allow-origin': '*',
+  });
+  res.end(req.method === 'HEAD' ? undefined : png);
+}
+const DEFAULT_CARD = {
+  title: 'Tempel code, langsung jadi link.',
+  filename: 'halo.js', language: 'javascript', id: '...',
+  description: 'MyCode nyimpan potongan code atau file teks jadi halaman sendiri, syntax highlight ngikutin ekstensi file-nya.',
+  content: "// halo.js\nconst sapa = (nama) => {\n  return `Halo, ${nama}!`;\n};\n\nconst teman = ['VaLen', 'Dax'];\nfor (const nama of teman) {\n  console.log(sapa(nama));\n}",
+};
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
@@ -243,9 +335,44 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' });
       return res.end();
     }
+    if (u.pathname === '/og.png' && (req.method === 'GET' || req.method === 'HEAD')) {
+      return sendOg(req, res, 'default', DEFAULT_CARD);
+    }
+    const ogMatch = u.pathname.match(/^\/og\/([A-Za-z0-9_-]+)\.png$/);
+    if (ogMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+      const s = loadSnippet(ogMatch[1]);
+      if (!s) return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
+      return sendOg(req, res, s.id, {
+        title: s.title || s.filename || 'Tanpa judul',
+        filename: s.filename, language: s.language,
+        description: snippetDescription(s), content: s.content, id: s.id,
+      });
+    }
     if (u.pathname === '/' || u.pathname === '/docs' || u.pathname === '/new' || u.pathname === '/snippets' || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(docs);
+      const base = 'https://valenygy.cv';
+      if (u.pathname.startsWith('/s/')) {
+        const id = u.pathname.slice(3);
+        const s = loadSnippet(id);
+        if (!s) return sendPage(req, res, {
+          title: 'Snippet tidak ditemukan — MyCode',
+          description: 'Snippet ini tidak ada atau sudah kadaluarsa. Buat snippet baru di MyCode.',
+          url: base + u.pathname, image: base + '/og.png',
+        }, 404);
+        const name = s.title || s.filename || 'Tanpa judul';
+        return sendPage(req, res, {
+          title: name + ' — MyCode',
+          description: snippetDescription(s),
+          url: base + '/s/' + s.id, image: base + '/og/' + s.id + '.png',
+        });
+      }
+      const pages = {
+        '/': ['MyCode — Tempel code, dapat link', 'MyCode: tempel code atau upload file, simpan jadi snippet, bagikan link pendek dengan syntax highlight.', '/'],
+        '/docs': ['MyCode — Tempel code, dapat link', 'MyCode: tempel code atau upload file, simpan jadi snippet, bagikan link pendek dengan syntax highlight.', '/'],
+        '/new': ['Buat snippet — MyCode', 'Tempel code atau upload file teks, simpan jadi snippet dengan link pendek di valenygy.cv.', '/new'],
+        '/snippets': ['Semua snippet — MyCode', 'Daftar snippet yang sudah tersimpan di MyCode, terbaru di atas.', '/snippets'],
+      };
+      const [title, description, urlPath] = pages[u.pathname];
+      return sendPage(req, res, { title, description, url: base + urlPath, image: base + '/og.png' });
     }
     if (u.pathname === '/api/snippet' && req.method === 'POST') {
       if (snipRateLimited(ip)) return fail(res, 429, 'Terlalu sering simpan, coba lagi sebentar.');

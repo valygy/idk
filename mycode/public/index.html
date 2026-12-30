@@ -85,16 +85,16 @@ textarea.drag{border-color:var(--orange)}
 .msg.err{display:block;background:#ffe3d9}
 .msg.ok{display:block;background:#e9f9c8}
 .msg a{font-family:var(--mono)}
-ul.list{list-style:none;margin:0;padding:0;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
-ul.list li+li{border-top:1.5px solid var(--soft)}
-ul.list li a{display:flex;gap:14px;padding:16px 18px;text-decoration:none;min-height:44px;align-items:center}
-ul.list li a:hover{background:#f7fbe9}
-ul.list .t{flex:1;min-width:0}
-ul.list .t b{display:block;font-weight:750;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ul.list .t span{color:var(--dim);font:12.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;margin-top:2px}
+ul.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px}
+ul.list li a{display:flex;flex-direction:column;gap:10px;padding:16px;text-decoration:none;min-height:132px;height:100%;align-items:flex-start;border:2px solid var(--line);border-radius:16px;background:var(--paper);transition:transform .12s,box-shadow .12s}
+ul.list li a:hover{background:#f7fbe9;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+ul.list .t{flex:1;min-width:0;width:100%}
+ul.list .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:750;letter-spacing:-.3px;line-height:1.3;word-break:break-word}
+ul.list .t span{color:var(--dim);font:12.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;margin-top:5px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{font:700 11.5px var(--mono);border:2px solid var(--line);border-radius:99px;padding:3px 10px;flex:none;background:var(--lime)}
-ul.list .m{color:var(--dim);font:12px var(--mono);flex:none;text-align:right}
-.empty{padding:32px 16px;text-align:center;color:var(--dim)}
+ul.list .m{color:var(--dim);font:12px var(--mono)}
+.empty{grid-column:1/-1;padding:32px 16px;text-align:center;color:var(--dim);border:2px dashed var(--soft);border-radius:16px;background:var(--paper)}
 .tools{display:grid;grid-template-columns:1fr 200px;gap:10px;margin:24px 0 16px}
 .meta{color:var(--dim);font:13px var(--mono);margin:8px 0 0;word-break:break-all}
 .viewtitle{font-size:clamp(28px,6vw,44px);letter-spacing:-1.5px;line-height:1.05;margin:44px 0 6px;font-weight:850;word-break:break-word}
@@ -108,6 +108,16 @@ pre.code{margin:0;padding:16px 18px;font:13.5px/1.65 var(--mono);color:#e8ecf3;w
 footer{color:var(--dim);font-size:13.5px;margin-top:72px;padding-top:20px;border-top:2px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;font-weight:600}
 footer a{color:var(--dim);text-decoration:none}
 footer a:hover{color:var(--ink)}
+.authbox{max-width:460px;margin:8px auto 0;border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:26px;box-shadow:8px 8px 0 var(--lime)}
+.authbox .field{margin-bottom:14px}
+.authbox h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 6px;font-weight:850}
+.authbox p.sub{color:var(--dim);margin:0 0 20px}
+.authlinks{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:600}
+.authlinks a{color:var(--ink)}
+#nav-auth{display:inline-flex;align-items:center;gap:2px}
+.badge.priv{background:var(--orange);color:#fff}
+.delbtn{border-color:var(--orange);color:var(--orange)}
+@media(max-width:760px){.authbox{box-shadow:5px 5px 0 var(--lime);padding:20px}nav{gap:0}}
 @media(max-width:760px){
 .wrap{padding:0 16px 56px}
 .hero{padding:40px 0 4px}
@@ -120,7 +130,8 @@ footer a:hover{color:var(--ink)}
 .grid,.tools{grid-template-columns:1fr}
 nav a{padding:10px 8px}
 nav a.btn{padding:10px 14px}
-ul.list .m{display:none}
+ul.list{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+ul.list li a{min-height:118px;padding:13px}
 textarea{min-height:42vh}
 .marquee{margin-left:-16px;margin-right:-16px}
 }
@@ -130,6 +141,7 @@ textarea{min-height:42vh}
 <nav aria-label="Utama">
 <a href="/snippets" id="nav-list">Snippet</a>
 <a href="/api">API</a>
+<span id="nav-auth"><a href="/login">Masuk</a><a href="/daftar">Daftar</a></span>
 <a class="btn primary" href="/new" style="min-height:44px">+ Buat snippet</a>
 </nav></header>
 
@@ -137,7 +149,7 @@ textarea{min-height:42vh}
 <div class="hero">
 <h1>Tempel code, <span class="hl">langsung</span> jadi link.</h1>
 <div class="hero-row">
-<p class="lede">MyCode nyimpan potongan code atau file teks jadi halaman sendiri di <b>valenygy.cv</b> — syntax highlight ngikutin ekstensi file-nya. Tanpa akun, tanpa ribet.</p>
+<p class="lede">MyCode nyimpan potongan code atau file teks jadi halaman sendiri di <b>valenygy.cv</b> — syntax highlight ngikutin ekstensi file-nya. Bisa tanpa akun, atau daftar biar snippet-nya atas namamu.</p>
 <div class="cta">
 <a class="btn primary big" href="/new">Buat snippet</a>
 <a class="btn big" href="/snippets">Lihat snippet</a>
@@ -182,6 +194,10 @@ textarea{min-height:42vh}
 <div><label for="exp">Kadaluarsa</label><select id="exp">
 <option value="0">Selamanya</option><option value="1">1 hari</option><option value="7">7 hari</option><option value="30">30 hari</option>
 </select></div>
+<div><label for="vis">Visibilitas</label><select id="vis">
+<option value="public">Publik — siapa saja bisa buka link-nya</option>
+<option value="private">Privat — cuma kamu (harus masuk)</option>
+</select></div>
 </div>
 <div class="tabs" role="tablist">
 <button type="button" id="tab-write" class="on">Tulis</button>
@@ -216,11 +232,42 @@ textarea{min-height:42vh}
 <a class="btn" id="vraw" target="_blank" rel="noopener">Raw</a>
 <a class="btn" id="vdl">Download</a>
 <button type="button" id="vlink">Salin link</button>
+<button type="button" id="vdel" class="delbtn hidden">Hapus</button>
 <span class="sp"></span>
 <a class="btn primary" href="/new">+ Snippet baru</a>
 </div>
 <div class="msg" id="vmsg" aria-live="polite"></div>
 <div id="vcode"></div>
+</main>
+
+<main id="auth" class="hidden">
+<div class="authbox">
+<h1 id="auth-title">Masuk</h1>
+<p class="sub" id="auth-sub">Masuk pakai username atau email kamu.</p>
+<form id="auth-form" novalidate>
+<div class="field hidden" id="f-username"><label for="a-username">Username</label>
+<input id="a-username" autocomplete="username" maxlength="24" placeholder="contoh: valen"></div>
+<div class="field" id="f-identifier"><label for="a-identifier">Username atau email</label>
+<input id="a-identifier" autocomplete="username" placeholder="username / email@contoh.com"></div>
+<div class="field hidden" id="f-email"><label for="a-email">Email</label>
+<input id="a-email" type="email" autocomplete="email" placeholder="email@contoh.com"></div>
+<div class="field" id="f-password"><label for="a-password">Password</label>
+<input id="a-password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter"></div>
+<div class="msg" id="auth-msg" aria-live="polite"></div>
+<button type="submit" class="primary big" id="auth-submit" style="width:100%">Masuk</button>
+</form>
+<div class="authlinks" id="auth-links"></div>
+</div>
+</main>
+
+<main id="account" class="hidden">
+<div class="pagehead"><h1 id="acc-title">Akun saya</h1><p id="acc-sub">Memuat…</p></div>
+<div class="bar">
+<a class="btn primary" href="/new">+ Buat snippet</a>
+<button type="button" id="acc-logout">Keluar</button>
+</div>
+<h2 class="sec" style="margin-top:28px">Snippet saya</h2>
+<ul class="list" id="acc-list"><li class="empty">Memuat…</li></ul>
 </main>
 
 <footer><span>MyCode · Creator VaLen</span><a href="/snippets">Snippet</a><a href="/new">Buat snippet</a><a href="/api">API</a><span>maks 512 KB per snippet</span></footer>
@@ -332,9 +379,10 @@ function codeBlock(code,lang){
 }
 function snipItem(s){
   return '<li><a href="/s/'+esc(s.id)+'"><span class="t"><b>'+esc(s.title||s.filename||'Tanpa judul')+'</b>'+
-  '<span>'+esc(s.filename||s.id)+(s.lines?' · '+s.lines+' baris':'')+(s.bytes?' · '+fmtSize(s.bytes):'')+'</span></span>'+
-  '<span class="badge">'+esc(langOf(s.filename,s.language))+'</span>'+
-  '<span class="m">'+ago(s.created)+'<br>'+esc(s.id)+'</span></a></li>';
+  '<span>'+esc(s.filename||s.id)+(s.owner?' · @'+esc(s.owner):'')+(s.lines?' · '+s.lines+' baris':'')+(s.bytes?' · '+fmtSize(s.bytes):'')+'</span></span>'+
+  '<span class="badges">'+(s.visibility==='private'?'<span class="badge priv">privat</span>':'')+
+  '<span class="badge">'+esc(langOf(s.filename,s.language))+'</span></span>'+
+  '<span class="m">'+ago(s.created)+' · '+esc(s.id)+'</span></a></li>';
 }
 function fetchSnippets(){
   return fetch('/api/snippets').then(function(r){return r.json()}).then(function(d){return d.result||[]});
@@ -343,10 +391,100 @@ function fetchSnippets(){
 /* ---------- routing ---------- */
 var path=location.pathname;
 var viewMatch=path.match(/^\/s\/([A-Za-z0-9_-]+)$/);
+var ME=null;
+function renderNav(){
+  var el=$('nav-auth');
+  if(ME){
+    el.innerHTML='<a href="/akun" id="nav-me">@'+esc(ME.username)+'</a>'+
+      '<a href="#" id="nav-logout">Keluar</a>';
+    $('nav-logout').onclick=function(ev){ev.preventDefault();logout()};
+  }else{
+    el.innerHTML='<a href="/login">Masuk</a><a href="/daftar">Daftar</a>';
+  }
+}
+function logout(){
+  fetch('/api/auth/logout',{method:'POST'}).then(function(){location.href='/'});
+}
+fetch('/api/auth/me').then(function(r){return r.json()}).then(function(d){
+  ME=d.result&&d.result.user;renderNav();
+  if(path==='/akun')showAccount();
+}).catch(function(){renderNav()});
 if(viewMatch)showView(viewMatch[1]);
 else if(path==='/new')showCreate();
 else if(path==='/snippets')showList();
+else if(path==='/login')showAuth('login');
+else if(path==='/daftar')showAuth('daftar');
+else if(path==='/lupa')showAuth('lupa');
+else if(path==='/reset')showAuth('reset');
+else if(path==='/akun'){/* tunggu /api/auth/me */}
 else showHome();
+
+function showAuth(mode){
+  $('home').classList.add('hidden');$('auth').classList.remove('hidden');
+  var cfg={
+    login:{title:'Masuk',sub:'Masuk pakai username atau email kamu.',btn:'Masuk',
+      fields:['identifier','password'],
+      links:'<a href="/daftar">Belum punya akun? Daftar</a><a href="/lupa">Lupa password?</a>'},
+    daftar:{title:'Daftar',sub:'Bikin akun biar snippet kamu tersimpan atas namamu, bisa privat juga.',btn:'Daftar',
+      fields:['username','email','password'],
+      links:'<a href="/login">Sudah punya akun? Masuk</a><a href="/lupa">Lupa password?</a>'},
+    lupa:{title:'Lupa password',sub:'Masukkan email akunmu, link reset-nya kami kirim ke sana.',btn:'Kirim link reset',
+      fields:['email'],
+      links:'<a href="/login">Ingat password? Masuk</a><a href="/daftar">Daftar</a>'},
+    reset:{title:'Password baru',sub:'Bikin password baru buat akun kamu.',btn:'Simpan password baru',
+      fields:['password'],
+      links:'<a href="/login">Masuk</a><a href="/lupa">Minta link baru</a>'}
+  }[mode];
+  document.title=cfg.title+' — MyCode';
+  $('auth-title').textContent=cfg.title;
+  $('auth-sub').textContent=cfg.sub;
+  $('auth-submit').textContent=cfg.btn;
+  $('auth-links').innerHTML=cfg.links;
+  ['username','identifier','email','password'].forEach(function(f){
+    $('f-'+f).classList.toggle('hidden',cfg.fields.indexOf(f)<0);
+  });
+  $('a-password').autocomplete=(mode==='login')?'current-password':'new-password';
+  var msg=$('auth-msg');
+  function showMsg(html,cls){msg.className='msg '+cls;msg.innerHTML=html}
+  $('auth-form').onsubmit=function(ev){
+    ev.preventDefault();
+    var btn=$('auth-submit');
+    var body={},url='';
+    if(mode==='login'){url='/api/auth/login';body={identifier:$('a-identifier').value.trim(),password:$('a-password').value}}
+    else if(mode==='daftar'){url='/api/auth/register';body={username:$('a-username').value.trim(),email:$('a-email').value.trim(),password:$('a-password').value}}
+    else if(mode==='lupa'){url='/api/auth/forgot';body={email:$('a-email').value.trim()}}
+    else{url='/api/auth/reset';body={token:new URLSearchParams(location.search).get('token')||'',password:$('a-password').value}}
+    btn.disabled=true;btn.textContent='Sebentar…';
+    fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+    .then(function(x){
+      btn.disabled=false;btn.textContent=cfg.btn;
+      if(!x.ok||!x.d.status){showMsg(esc(x.d.message||'Gagal, coba lagi.'),'err');return}
+      if(mode==='lupa'){showMsg(esc(x.d.result.pesan),'ok');return}
+      location.href='/akun';
+    }).catch(function(e){btn.disabled=false;btn.textContent=cfg.btn;showMsg('Gagal: '+esc(e.message),'err')});
+  };
+}
+
+function showAccount(){
+  $('home').classList.add('hidden');$('account').classList.remove('hidden');
+  document.title='Akun saya — MyCode';
+  if(!ME){location.href='/login';return}
+  $('acc-title').textContent='@'+ME.username;
+  $('acc-sub').textContent=ME.email+' · bergabung '+new Date(ME.created).toLocaleDateString('id-ID');
+  $('acc-logout').onclick=logout;
+  fetch('/api/my/snippets').then(function(r){return r.json()}).then(function(d){
+    var list=d.result||[];
+    $('acc-list').innerHTML=list.length?list.map(function(s){
+      return '<li><a href="/s/'+esc(s.id)+'"><span class="t"><b>'+esc(s.title||s.filename||'Tanpa judul')+'</b>'+
+      '<span>'+esc(s.filename||s.id)+' · '+s.lines+' baris · '+fmtSize(s.bytes)+'</span></span>'+
+      '<span class="badges">'+(s.visibility==='private'?'<span class="badge priv">privat</span>':'')+
+      '<span class="badge">'+esc(langOf(s.filename,s.language))+'</span></span>'+
+      '<span class="m">'+ago(s.created)+' · '+esc(s.id)+'</span></a></li>';
+    }).join('')
+    :'<li class="empty">Belum ada snippet atas namamu. <a href="/new">Buat yang pertama</a></li>';
+  }).catch(function(){$('acc-list').innerHTML='<li class="empty">Gagal memuat snippet.</li>'});
+}
 
 function showHome(){
   $('sample').innerHTML=highlight(
@@ -404,7 +542,7 @@ function showCreate(){
     btn.disabled=true;btn.textContent='Menyimpan…';
     fetch('/api/snippet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
       title:$('title').value,filename:$('filename').value,language:$('lang').value,
-      expires_days:Number($('exp').value),content:code.value})})
+      expires_days:Number($('exp').value),visibility:$('vis').value,content:code.value})})
     .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
     .then(function(x){
       btn.disabled=false;btn.textContent='Simpan snippet';
@@ -450,8 +588,20 @@ function showView(id){
     var s=x.d.result,lang=langOf(s.filename,s.language);
     document.title=(s.title||s.filename||'Snippet')+' — MyCode';
     $('vtitle').textContent=s.title||s.filename||'Tanpa judul';
-    $('vmeta').textContent=[s.filename,lang,s.id,new Date(s.created).toLocaleString('id-ID'),
+    $('vmeta').textContent=[s.filename,lang,s.id,s.owner?'@'+s.owner:null,
+      s.visibility==='private'?'privat':null,new Date(s.created).toLocaleString('id-ID'),
       s.content.split('\n').length+' baris',fmtSize(new Blob([s.content]).size)].filter(Boolean).join(' · ');
+    if(ME&&s.owner===ME.username){
+      $('vdel').classList.remove('hidden');
+      $('vdel').onclick=function(){
+        if(!confirm('Hapus snippet ini? Nggak bisa dibalikin.'))return;
+        fetch('/api/snippet/'+encodeURIComponent(s.id),{method:'DELETE'})
+        .then(function(r){return r.json()}).then(function(d){
+          if(d.status)location.href='/akun';
+          else{$('vmsg').className='msg err';$('vmsg').textContent=d.message||'Gagal hapus.'}
+        });
+      };
+    }
     $('vcode').innerHTML=codeBlock(s.content,lang);
     $('vraw').href='/raw/'+s.id;$('vdl').href='/dl/'+s.id;
     $('vcopy').onclick=function(){copyText(s.content,this)};

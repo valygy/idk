@@ -236,6 +236,117 @@ function readBody(req, limit) {
   });
 }
 
+// --- Auth: user, session cookie, reset password ---
+// Password di-hash scrypt+salt, session/reset token disimpan sebagai hash SHA-256.
+const DATA_ROOT = process.env.DATA_DIR || path.join(__dirname, 'data');
+const AUTH_FILE = path.join(DATA_ROOT, 'auth.json');
+fs.mkdirSync(DATA_ROOT, { recursive: true });
+let authDb = { users: [], sessions: [], resets: [] };
+try { authDb = { ...authDb, ...JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8')) }; } catch {}
+function saveAuth() {
+  const tmp = AUTH_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(authDb), { mode: 0o600 });
+  fs.renameSync(tmp, AUTH_FILE);
+  try { fs.chmodSync(AUTH_FILE, 0o600); } catch {}
+}
+const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(pw, salt, 64, { N: 16384, r: 8, p: 1 });
+  return 'scrypt$16384$8$1$' + salt.toString('base64') + '$' + hash.toString('base64');
+}
+function verifyPassword(pw, stored) {
+  try {
+    const [, N, r, p, saltB64, hashB64] = String(stored).split('$');
+    const expected = Buffer.from(hashB64, 'base64');
+    const actual = crypto.scryptSync(pw, Buffer.from(saltB64, 'base64'), expected.length,
+      { N: Number(N), r: Number(r), p: Number(p) });
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  } catch { return false; }
+}
+const publicUser = u => u ? { id: u.id, username: u.username, email: u.email, created: u.created } : null;
+function findUser(identifier) {
+  const key = String(identifier || '').trim().toLowerCase();
+  return authDb.users.find(u => u.username.toLowerCase() === key || u.email.toLowerCase() === key) || null;
+}
+function parseCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+function currentUser(req) {
+  const token = parseCookies(req).mycode_session;
+  if (!token) return null;
+  const hash = sha256(token);
+  const sess = authDb.sessions.find(s => s.hash === hash);
+  if (!sess || sess.expires < Date.now()) return null;
+  return authDb.users.find(u => u.id === sess.userId) || null;
+}
+function sessionCookie(req, token, maxAge) {
+  const proto = String(req.headers['x-forwarded-proto'] || '');
+  const host = String(req.headers.host || '');
+  const secure = proto.includes('https') || /\.(cv|dev|my)$/.test(host.split(':')[0]);
+  return 'mycode_session=' + token + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + maxAge + (secure ? '; Secure' : '');
+}
+function startSession(req, res, user) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  authDb.sessions = authDb.sessions.filter(s => s.expires > Date.now());
+  authDb.sessions.push({ hash: sha256(token), userId: user.id, created: Date.now(), expires: Date.now() + 30 * 86400000 });
+  saveAuth();
+  res.setHeader('set-cookie', sessionCookie(req, token, 30 * 86400));
+}
+function sameOrigin(req) {
+  const origin = req.headers.origin || req.headers.referer;
+  if (!origin) return true;
+  try {
+    const host = new URL(origin).host;
+    return host === req.headers.host || ['valenygy.cv', 'www.valenygy.cv', 'mycode.style.dev', 'valygy.sitey.my'].includes(host);
+  } catch { return false; }
+}
+const authHits = new Map();
+function authRateLimited(key) {
+  const now = Date.now();
+  const arr = (authHits.get(key) || []).filter(t => now - t < 15 * 60000);
+  arr.push(now); authHits.set(key, arr);
+  if (authHits.size > 5000) authHits.clear();
+  return arr.length > 10;
+}
+async function readJson(req, limit = 64 * 1024) {
+  return JSON.parse(await readBody(req, limit));
+}
+// Kirim email reset bila provider dikonfigurasi di env server (RESEND_API_KEY / MAIL_FROM).
+// Gmail terhubung di agent tidak bisa dipakai server VPS, jadi tanpa provider
+// link reset dicatat ke data/reset-outbox.json (chmod 600) buat diambil admin.
+async function sendResetEmail(user, link) {
+  const key = process.env.RESEND_API_KEY;
+  if (key) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: process.env.MAIL_FROM || 'MyCode <noreply@valenygy.cv>',
+        to: [user.email],
+        subject: 'Reset password MyCode',
+        text: 'Halo ' + user.username + ',\n\nKlik link ini buat bikin password baru (berlaku 1 jam):\n' + link + '\n\nKalau bukan kamu yang minta, abaikan email ini.',
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) throw new Error('resend ' + r.status);
+    return 'email';
+  }
+  const outboxFile = path.join(DATA_ROOT, 'reset-outbox.json');
+  let outbox = [];
+  try { outbox = JSON.parse(fs.readFileSync(outboxFile, 'utf8')); } catch {}
+  outbox.push({ email: user.email, username: user.username, link, created: Date.now() });
+  fs.writeFileSync(outboxFile, JSON.stringify(outbox.slice(-50), null, 2), { mode: 0o600 });
+  try { fs.chmodSync(outboxFile, 0o600); } catch {}
+  console.log('[mycode] reset password diminta buat ' + user.username + ' (email provider belum dikonfigurasi, link di reset-outbox)');
+  return 'outbox';
+}
+
 
 // --- OG preview: meta + gambar kartu dinamis per snippet ---
 const ogCache = new Map();
@@ -332,7 +443,7 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' });
+      res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type' });
       return res.end();
     }
     if (u.pathname === '/og.png' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -341,19 +452,20 @@ const server = http.createServer(async (req, res) => {
     const ogMatch = u.pathname.match(/^\/og\/([A-Za-z0-9_-]+)\.png$/);
     if (ogMatch && (req.method === 'GET' || req.method === 'HEAD')) {
       const s = loadSnippet(ogMatch[1]);
-      if (!s) return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
+      if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId))
+        return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
       return sendOg(req, res, s.id, {
         title: s.title || s.filename || 'Tanpa judul',
         filename: s.filename, language: s.language,
         description: snippetDescription(s), content: s.content, id: s.id,
       });
     }
-    if (u.pathname === '/' || u.pathname === '/docs' || u.pathname === '/new' || u.pathname === '/snippets' || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
+    if (['/', '/docs', '/new', '/snippets', '/login', '/daftar', '/lupa', '/reset', '/akun'].includes(u.pathname) || /^\/s\/[A-Za-z0-9_-]+$/.test(u.pathname)) {
       const base = 'https://valenygy.cv';
       if (u.pathname.startsWith('/s/')) {
         const id = u.pathname.slice(3);
         const s = loadSnippet(id);
-        if (!s) return sendPage(req, res, {
+        if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId)) return sendPage(req, res, {
           title: 'Snippet tidak ditemukan — MyCode',
           description: 'Snippet ini tidak ada atau sudah kadaluarsa. Buat snippet baru di MyCode.',
           url: base + u.pathname, image: base + '/og.png',
@@ -370,9 +482,112 @@ const server = http.createServer(async (req, res) => {
         '/docs': ['MyCode — Tempel code, dapat link', 'MyCode: tempel code atau upload file, simpan jadi snippet, bagikan link pendek dengan syntax highlight.', '/'],
         '/new': ['Buat snippet — MyCode', 'Tempel code atau upload file teks, simpan jadi snippet dengan link pendek di valenygy.cv.', '/new'],
         '/snippets': ['Semua snippet — MyCode', 'Daftar snippet yang sudah tersimpan di MyCode, terbaru di atas.', '/snippets'],
+        '/login': ['Masuk — MyCode', 'Masuk ke akun MyCode pakai username atau email.', '/login'],
+        '/daftar': ['Daftar — MyCode', 'Bikin akun MyCode, snippet kamu tersimpan atas namamu.', '/daftar'],
+        '/lupa': ['Lupa password — MyCode', 'Minta link reset password MyCode lewat email.', '/lupa'],
+        '/reset': ['Password baru — MyCode', 'Bikin password baru buat akun MyCode kamu.', '/reset'],
+        '/akun': ['Akun saya — MyCode', 'Snippet milikmu di MyCode.', '/akun'],
       };
       const [title, description, urlPath] = pages[u.pathname];
       return sendPage(req, res, { title, description, url: base + urlPath, image: base + '/og.png' });
+    }
+    // --- Auth endpoints ---
+    if (u.pathname.startsWith('/api/auth/')) {
+      if (req.method !== 'GET' && !sameOrigin(req)) return fail(res, 403, 'Origin tidak dikenal.');
+      if (u.pathname === '/api/auth/me' && req.method === 'GET') {
+        return ok(res, { user: publicUser(currentUser(req)) });
+      }
+      if (u.pathname === '/api/auth/register' && req.method === 'POST') {
+        if (authRateLimited('reg:' + ip)) return fail(res, 429, 'Terlalu sering daftar, coba lagi nanti.');
+        let data; try { data = await readJson(req); } catch { return fail(res, 400, 'Body harus JSON.'); }
+        const username = String(data.username || '').trim();
+        const email = String(data.email || '').trim().toLowerCase();
+        const password = String(data.password || '');
+        if (!/^[A-Za-z0-9_.-]{3,24}$/.test(username))
+          return fail(res, 400, 'Username 3-24 karakter: huruf, angka, titik, strip, underscore.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120)
+          return fail(res, 400, 'Email tidak valid.');
+        if (password.length < 8 || password.length > 200)
+          return fail(res, 400, 'Password minimal 8 karakter.');
+        if (authDb.users.some(u2 => u2.username.toLowerCase() === username.toLowerCase()))
+          return fail(res, 409, 'Username sudah dipakai, coba yang lain.');
+        if (authDb.users.some(u2 => u2.email === email))
+          return fail(res, 409, 'Email sudah terdaftar, coba masuk atau lupa password.');
+        const user = {
+          id: crypto.randomBytes(9).toString('base64url'),
+          username, email, passwordHash: hashPassword(password), created: Date.now(),
+        };
+        authDb.users.push(user);
+        startSession(req, res, user);
+        return ok(res, { user: publicUser(user) });
+      }
+      if (u.pathname === '/api/auth/login' && req.method === 'POST') {
+        let data; try { data = await readJson(req); } catch { return fail(res, 400, 'Body harus JSON.'); }
+        const identifier = String(data.identifier || data.username || data.email || '').trim();
+        const password = String(data.password || '');
+        if (authRateLimited('login:' + ip + ':' + identifier.toLowerCase()))
+          return fail(res, 429, 'Terlalu banyak percobaan masuk, coba lagi 15 menit lagi.');
+        const user = findUser(identifier);
+        if (!user || !verifyPassword(password, user.passwordHash))
+          return fail(res, 401, 'Username/email atau password salah.');
+        startSession(req, res, user);
+        return ok(res, { user: publicUser(user) });
+      }
+      if (u.pathname === '/api/auth/logout' && req.method === 'POST') {
+        const token = parseCookies(req).mycode_session;
+        if (token) {
+          authDb.sessions = authDb.sessions.filter(s => s.hash !== sha256(token));
+          saveAuth();
+        }
+        res.setHeader('set-cookie', sessionCookie(req, '', 0));
+        return ok(res, { user: null });
+      }
+      if (u.pathname === '/api/auth/forgot' && req.method === 'POST') {
+        let data; try { data = await readJson(req); } catch { return fail(res, 400, 'Body harus JSON.'); }
+        const email = String(data.email || '').trim().toLowerCase();
+        if (authRateLimited('forgot:' + ip + ':' + email))
+          return fail(res, 429, 'Terlalu sering minta reset, coba lagi nanti.');
+        const user = authDb.users.find(u2 => u2.email === email);
+        if (user) {
+          const token = crypto.randomBytes(32).toString('base64url');
+          authDb.resets = authDb.resets.filter(r => r.userId !== user.id && r.expires > Date.now());
+          authDb.resets.push({ hash: sha256(token), userId: user.id, created: Date.now(), expires: Date.now() + 3600000 });
+          saveAuth();
+          try { await sendResetEmail(user, 'https://valenygy.cv/reset?token=' + token); }
+          catch (e) { console.log('[mycode] kirim email reset gagal:', e.message); }
+        }
+        // Jawaban selalu sama biar email terdaftar/tidak tidak ketahuan.
+        return ok(res, { pesan: 'Kalau email itu terdaftar, link reset sudah dikirim. Cek inbox/spam ya.' });
+      }
+      if (u.pathname === '/api/auth/reset' && req.method === 'POST') {
+        let data; try { data = await readJson(req); } catch { return fail(res, 400, 'Body harus JSON.'); }
+        const token = String(data.token || '');
+        const password = String(data.password || '');
+        if (password.length < 8 || password.length > 200)
+          return fail(res, 400, 'Password minimal 8 karakter.');
+        const entry = authDb.resets.find(r => r.hash === sha256(token));
+        if (!entry || entry.expires < Date.now())
+          return fail(res, 400, 'Link reset tidak valid atau sudah kadaluarsa, minta lagi ya.');
+        const user = authDb.users.find(u2 => u2.id === entry.userId);
+        if (!user) return fail(res, 400, 'Link reset tidak valid.');
+        user.passwordHash = hashPassword(password);
+        authDb.resets = authDb.resets.filter(r => r.userId !== user.id);
+        authDb.sessions = authDb.sessions.filter(s => s.userId !== user.id);
+        saveAuth();
+        startSession(req, res, user);
+        return ok(res, { user: publicUser(user) });
+      }
+      return fail(res, 404, 'Endpoint auth tidak ditemukan.');
+    }
+    if (u.pathname === '/api/my/snippets' && req.method === 'GET') {
+      const me = currentUser(req);
+      if (!me) return fail(res, 401, 'Masuk dulu ya.');
+      const list = fs.readdirSync(SNIP_DIR).filter(f => f.endsWith('.json'))
+        .map(f => { try { return JSON.parse(fs.readFileSync(path.join(SNIP_DIR, f), 'utf8')); } catch { return null; } })
+        .filter(s => s && s.ownerId === me.id && !(s.expires && Date.now() > s.expires))
+        .sort((a, b) => b.created - a.created)
+        .map(s => ({ id: s.id, title: s.title, filename: s.filename, language: s.language, created: s.created, expires: s.expires || null, visibility: s.visibility || 'public', owner: me.username, bytes: Buffer.byteLength(s.content || ''), lines: (s.content || '').split('\n').length }));
+      return ok(res, list);
     }
     if (u.pathname === '/api/snippet' && req.method === 'POST') {
       if (snipRateLimited(ip)) return fail(res, 429, 'Terlalu sering simpan, coba lagi sebentar.');
@@ -385,6 +600,9 @@ const server = http.createServer(async (req, res) => {
       const filename = String(data.filename || '').replace(/[^\w.\- ]/g, '').slice(0, 120);
       const ext = (filename.split('.').pop() || '').toLowerCase();
       const days = [0, 1, 7, 30].includes(Number(data.expires_days)) ? Number(data.expires_days) : 0;
+      const me = currentUser(req);
+      const visibility = data.visibility === 'private' ? 'private' : 'public';
+      if (visibility === 'private' && !me) return fail(res, 401, 'Snippet privat harus masuk dulu ya.');
       const s = {
         id: newId(),
         title: String(data.title || '').slice(0, 120),
@@ -393,27 +611,46 @@ const server = http.createServer(async (req, res) => {
         content,
         created: Date.now(),
         expires: days ? Date.now() + days * 86400000 : null,
+        ownerId: me ? me.id : null,
+        owner: me ? me.username : null,
+        visibility,
       };
       fs.writeFileSync(path.join(SNIP_DIR, s.id + '.json'), JSON.stringify(s));
       return ok(res, { id: s.id, url: 'https://valenygy.cv/s/' + s.id, raw: 'https://valenygy.cv/raw/' + s.id });
     }
     if (u.pathname === '/api/snippets' && req.method === 'GET') {
+      const me = currentUser(req);
       const list = fs.readdirSync(SNIP_DIR).filter(f => f.endsWith('.json'))
         .map(f => { try { const s = JSON.parse(fs.readFileSync(path.join(SNIP_DIR, f), 'utf8')); return s.expires && Date.now() > s.expires ? null : s; } catch { return null; } })
-        .filter(Boolean).sort((a, b) => b.created - a.created).slice(0, 100)
-        .map(s => ({ id: s.id, title: s.title, filename: s.filename, language: s.language, created: s.created, expires: s.expires || null, bytes: Buffer.byteLength(s.content || ''), lines: (s.content || '').split('\n').length }));
+        .filter(s => s && (s.visibility !== 'private' || (me && s.ownerId === me.id)))
+        .sort((a, b) => b.created - a.created).slice(0, 100)
+        .map(s => ({ id: s.id, title: s.title, filename: s.filename, language: s.language, created: s.created, expires: s.expires || null, owner: s.owner || null, visibility: s.visibility || 'public', bytes: Buffer.byteLength(s.content || ''), lines: (s.content || '').split('\n').length }));
       return ok(res, list);
     }
     const snipMatch = u.pathname.match(/^\/api\/snippet\/([A-Za-z0-9_-]+)$/);
     if (snipMatch && req.method === 'GET') {
       const s = loadSnippet(snipMatch[1]);
-      if (!s) return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
-      return ok(res, s);
+      if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId))
+        return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
+      const { ownerId, ...pub } = s;
+      return ok(res, pub);
+    }
+    if (snipMatch && req.method === 'DELETE') {
+      if (!sameOrigin(req)) return fail(res, 403, 'Origin tidak dikenal.');
+      const me = currentUser(req);
+      if (!me) return fail(res, 401, 'Masuk dulu ya.');
+      const s = loadSnippet(snipMatch[1]);
+      if (!s) return fail(res, 404, 'Snippet tidak ditemukan.');
+      if (s.ownerId !== me.id) return fail(res, 403, 'Itu bukan snippet kamu.');
+      fs.unlinkSync(path.join(SNIP_DIR, s.id + '.json'));
+      ogCache.delete(s.id);
+      return ok(res, { dihapus: s.id });
     }
     const rawMatch = u.pathname.match(/^\/(raw|dl)\/([A-Za-z0-9_-]+)$/);
     if (rawMatch && (req.method === 'GET' || req.method === 'HEAD')) {
       const s = loadSnippet(rawMatch[2]);
-      if (!s) return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
+      if (!s || (s.visibility === 'private' && currentUser(req)?.id !== s.ownerId))
+        return fail(res, 404, 'Snippet tidak ditemukan atau sudah kadaluarsa.');
       const name = s.filename || (s.id + '.txt');
       res.writeHead(200, {
         'content-type': 'text/plain; charset=utf-8',
